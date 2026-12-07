@@ -94,6 +94,8 @@ export function buildGalaxyDisk() {
   const cols = {
     old: new THREE.Color(0xffe8c8),
     bulge: new THREE.Color(0xffc985),
+    thick: new THREE.Color(0xffdcae),
+    halo: new THREE.Color(0xfff0d0),
     young: new THREE.Color(0xa9c8ff),
     hii: new THREE.Color(0xff5f9e),
     dust: new THREE.Color(0x140c06),
@@ -133,6 +135,42 @@ export function buildGalaxyDisk() {
       OMEGA_ARMS,
       0.07,
       tint(cols.old, 0.08),
+    );
+  }
+  for (let i = 0; i < 25000; i++) {
+    const R = -2.0 * Math.log((1 - Math.random()) * (1 - Math.random()));
+    if (R > 16) continue;
+    const z =
+      (Math.random() < 0.5 ? -1 : 1) * -0.9 * Math.log(1 - Math.random());
+    put(
+      stars,
+      Math.max(R, 0.05),
+      Math.random() * TAU,
+      z,
+      0.5,
+      OMEGA_ARMS,
+      0.05,
+      tint(cols.thick, 0.08),
+    );
+  }
+  for (let i = 0; i < 20000; i++) {
+    const inner = Math.random() < 0.627,
+      u = Math.random();
+    const r = inner
+      ? (u * (Math.sqrt(27) - 1) + 1) ** 2
+      : 1 / (1 / Math.sqrt(27) - u * (1 / Math.sqrt(27) - 0.1)) ** 2;
+    const cz = Math.random() * 2 - 1,
+      phi = Math.random() * TAU,
+      s = Math.sqrt(1 - cz * cz);
+    put(
+      stars,
+      Math.max(r * s, 0.05),
+      phi,
+      r * cz * 0.6,
+      0.15,
+      0,
+      0.03,
+      tint(cols.halo, 0.1),
     );
   }
   const cb = Math.cos(BAR_ANGLE),

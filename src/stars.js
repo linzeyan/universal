@@ -150,6 +150,7 @@ export async function loadStars(pixelRatio) {
     zh: STAR_ZH[o.n],
     pos: [pos[o.i * 3], pos[o.i * 3 + 1], pos[o.i * 3 + 2]],
     absMag: absMag[o.i],
+    bv: f[o.i * 5 + 4],
   }));
   return { pts: pts, mat: mat, named: named };
 }

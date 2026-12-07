@@ -43,6 +43,7 @@ canvas {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 1;
   pointer-events: none;
 }
 .lbl {
@@ -205,10 +206,77 @@ canvas {
   font-variant-numeric: tabular-nums;
   margin: 2px 0 6px;
 }
+.focusHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
 .focus {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
+  text-wrap: balance;
+}
+.tag {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair);
+}
+.facts dt {
+  color: var(--text-dim);
+}
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.facts:empty {
+  display: none;
+}
+details.block > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  margin-bottom: 0;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.15s;
+}
+details.block > summary::-webkit-details-marker {
+  display: none;
+}
+details.block > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s var(--ease);
+}
+details.block[open] > summary::after {
+  transform: rotate(45deg);
+}
+details.block > summary:hover {
+  color: var(--text);
+}
+details.block[open] > summary {
+  margin-bottom: 6px;
 }
 .row {
   display: flex;
@@ -345,7 +413,8 @@ input[type="range"] {
   accent-color: var(--text);
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--obs);
   outline-offset: 2px;
 }

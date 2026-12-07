@@ -126,6 +126,27 @@ export function planetEcl(p, jd) {
   );
 }
 
+export function moonElements(m, d, rate = {}) {
+  const dt = d - (m.epoch_jd - J2000);
+  return [
+    (m.node_deg + (rate.node || 0) * dt) * DEG,
+    (m.w_deg + (rate.w || 0) * dt) * DEG,
+    normDeg(m.M_deg + (rate.M || 360 / m.P_days) * dt) * DEG,
+  ];
+}
+
+export function moonInPlane(m, d, rate) {
+  const [node, w, M] = moonElements(m, d, rate);
+  return eclFromElements(
+    m.a_km,
+    m.e,
+    m.i_deg * DEG,
+    w,
+    node,
+    solveKepler(M, m.e),
+  );
+}
+
 export function smallBodyEcl(d, jd) {
   const n = 0.9856076686 / Math.sqrt(d.a * d.a * d.a);
   const M = normDeg(d.M0 + n * (jd - J2000)) * DEG;

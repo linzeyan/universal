@@ -2,6 +2,7 @@ export const PLANETS = [
   {
     name: "水星",
     en: "Mercury",
+    massEarth: 0.0553,
     color: 10263708,
     radiusKm: 2439.7,
     rot: 58.646,
@@ -22,6 +23,7 @@ export const PLANETS = [
   {
     name: "金星",
     en: "Venus",
+    massEarth: 0.815,
     color: 15256986,
     radiusKm: 6051.8,
     rot: -243.025,
@@ -42,6 +44,7 @@ export const PLANETS = [
   {
     name: "地球",
     en: "Earth",
+    massEarth: 1,
     color: 5079039,
     radiusKm: 6371,
     rot: 0.99726968,
@@ -62,6 +65,7 @@ export const PLANETS = [
   {
     name: "火星",
     en: "Mars",
+    massEarth: 0.107,
     color: 12668974,
     radiusKm: 3389.5,
     rot: 1.025957,
@@ -82,6 +86,7 @@ export const PLANETS = [
   {
     name: "木星",
     en: "Jupiter",
+    massEarth: 317.8,
     color: 13805177,
     radiusKm: 69911,
     rot: 0.41354,
@@ -102,6 +107,7 @@ export const PLANETS = [
   {
     name: "土星",
     en: "Saturn",
+    massEarth: 95.2,
     color: 14929824,
     radiusKm: 58232,
     rot: 0.44,
@@ -123,6 +129,7 @@ export const PLANETS = [
   {
     name: "天王星",
     en: "Uranus",
+    massEarth: 14.5,
     color: 10936552,
     radiusKm: 25362,
     rot: -0.71833,
@@ -143,6 +150,7 @@ export const PLANETS = [
   {
     name: "海王星",
     en: "Neptune",
+    massEarth: 17.1,
     color: 3895254,
     radiusKm: 24622,
     rot: 0.6713,

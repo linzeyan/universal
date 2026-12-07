@@ -33,6 +33,7 @@ import { makeCosmicWeb, R_REAL_MPC } from "./web.js";
 import galaxiesUrl from "./data/galaxies.bin?url";
 import { gaiaSky, cmbSphere } from "./sky.js";
 import { loadStars } from "./stars.js";
+import { bodyFacts } from "./facts.js";
 import { buildLocal } from "./local.js";
 
 const FAR = 1e25;
@@ -174,6 +175,7 @@ const gc = addNode("gc", null, {
   sig: 12 * KM_KPC,
   view: 45 * KM_KPC,
 });
+gc.kind = "gc";
 const galaxy = buildGalaxyDisk();
 const galaxyGroup = new THREE.Group();
 galaxyGroup.add(galaxy.group);
@@ -247,6 +249,8 @@ function addLateNodes() {
       view: m.radius * 4,
     });
     n.local = m.pos;
+    n.kind = m.kind;
+    n.info = m;
     n.viewDir = new THREE.Vector3(...m.pos).negate().normalize();
     if (m.mesh) {
       n.obj.add(m.mesh);
@@ -277,6 +281,8 @@ const sun = addNode("sun", gc, {
   markerSize: 7,
   solar: true,
 });
+sun.kind = "sun";
+sun.body = SUN;
 const sunMesh = new THREE.Mesh(
   new THREE.SphereGeometry(SUN.radiusKm, 64, 64),
   sunMaterial(),
@@ -385,25 +391,8 @@ function planeAxes(m, host) {
   else f = A.bodyFrame(host.body.poleRa, host.body.poleDec);
   return [v3(f.x), v3(f.z).negate(), v3(f.y)];
 }
-function moonElements(m, d) {
-  const r = MOON_RATES[m.name] || {};
-  const dt = d - (m.epoch_jd - J2000);
-  return [
-    (m.node_deg + (r.node || 0) * dt) * DEG,
-    (m.w_deg + (r.w || 0) * dt) * DEG,
-    A.normDeg(m.M_deg + (r.M || 360 / m.P_days) * dt) * DEG,
-  ];
-}
 function moonLocal(m, axes, d) {
-  const [node, w, M] = moonElements(m, d);
-  const e = A.eclFromElements(
-    m.a_km,
-    m.e,
-    m.i_deg * DEG,
-    w,
-    node,
-    A.solveKepler(M, m.e),
-  );
+  const e = A.moonInPlane(m, d, MOON_RATES[m.name]);
   const [ax, ay, az] = axes;
   return [
     ax.x * e[0] + ay.x * e[1] + az.x * e[2],
@@ -436,7 +425,7 @@ for (const host of [...bodies]) {
     });
     n.axes = planeAxes(m, host);
     const pts = [];
-    const [node, w] = moonElements(m, 0);
+    const [node, w] = A.moonElements(m, 0, MOON_RATES[m.name]);
     for (let i = 0; i <= 256; i++) {
       const e = A.eclFromElements(
         m.a_km,
@@ -613,10 +602,8 @@ function updateVisibility(jd) {
   gaia.mat.uniforms.uAlpha.value =
     (1 - THREE.MathUtils.smoothstep(camSun, 30 * KM_PC, 600 * KM_PC)) * nowness;
   gaia.mesh.visible = gaia.mat.uniforms.uAlpha.value > 0.001;
-  if (stars) {
-    stars.mat.uniforms.uAlpha.value = nowness;
-    stars.pts.visible = ssOn && nowness > 0.001;
-  }
+  stars.mat.uniforms.uAlpha.value = nowness;
+  stars.pts.visible = ssOn && nowness > 0.001;
   local.mat.uniforms.uAlpha.value = mwOn ? 1 : 0;
   for (const b of billboards) b.quaternion.copy(camera.quaternion);
   const camDist = camera.position.length();
@@ -759,12 +746,13 @@ function fmtDate(jd) {
 }
 function fmtDist(km) {
   const T = I18N[state.lang];
-  if (km < 1e6) return Math.round(km).toLocaleString() + " km";
-  if (km < 0.05 * KM_PC) return (km / KM_AU).toPrecision(3) + " AU";
-  if (km < 1e3 * KM_PC) return (km / A.KM_LY).toPrecision(3) + " " + T.ly;
-  if (km < 1e3 * KM_KPC) return (km / KM_KPC).toPrecision(3) + " kpc";
-  if (km < 1e3 * KM_MPC) return (km / KM_MPC).toPrecision(3) + " Mpc";
-  return (km / KM_MPC / 1e3).toPrecision(3) + " Gpc";
+  const n = (x) => Number(x.toPrecision(3)).toLocaleString("en-US");
+  if (km < 1e6) return Math.round(km).toLocaleString("en-US") + " km";
+  if (km < 0.05 * KM_PC) return n(km / KM_AU) + " AU";
+  if (km < 1e3 * KM_PC) return n(km / A.KM_LY) + " " + T.ly;
+  if (km < 1e3 * KM_KPC) return n(km / KM_KPC) + " kpc";
+  if (km < 1e3 * KM_MPC) return n(km / KM_MPC) + " Mpc";
+  return n(km / KM_MPC / 1e3) + " Gpc";
 }
 
 let scrubbing = false;
@@ -867,6 +855,33 @@ function buildLadder() {
     track.appendChild(t);
   });
 }
+const SOLID_KINDS = ["sun", "planet", "dwarf", "moon"];
+let factsKey = "",
+  factsAt = 0;
+function renderFacts() {
+  const now = performance.now();
+  const key = focus.id + state.lang;
+  if (key === factsKey && now - factsAt < 500) return;
+  factsKey = key;
+  factsAt = now;
+  const { type, rows } = bodyFacts(focus, {
+    F: I18N[state.lang].f,
+    lang: state.lang,
+    dSunKm: _tmp.copy(focus.rel).sub(sun.rel).length(),
+    fmtDist: fmtDist,
+    parentName: focus.parent?.label?.element.textContent || "",
+  });
+  setText($("focusType"), type);
+  const dl = $("facts");
+  dl.textContent = "";
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt"),
+      dd = document.createElement("dd");
+    dt.textContent = k;
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+}
 function fmtSpan(yr) {
   const a = Math.abs(yr),
     T = I18N[state.lang];
@@ -885,12 +900,16 @@ function updateReadouts(camDist) {
       " Gyr",
   );
   setText($("focusRead"), focus.label ? focus.label.element.textContent : "");
+  renderFacts();
+  const solid = SOLID_KINDS.includes(focus.kind);
   setText(
     $("distRead"),
-    fmtDist(Math.max(0, camDist - focus.radius)) +
-      (focus.radius > 1 ? " " + T.fromSurface : ""),
+    fmtDist(Math.max(0, camDist - (solid ? focus.radius : 0))) +
+      " " +
+      (solid ? T.fromSurface : T.fromCenter),
   );
-  const bi = PROV_BANDS.findIndex(([hi]) => camDist < hi);
+  const scale = Math.max(camDist, _tmp.copy(focus.rel).sub(sun.rel).length());
+  const bi = PROV_BANDS.findIndex(([hi]) => scale < hi);
   const kind = PROV_BANDS[bi][1];
   const prov = $("prov");
   prov.dataset.kind = kind;
@@ -1030,24 +1049,23 @@ applyLayers();
 updateProj();
 addLateNodes();
 sun.obj.add(local.pts);
-let stars = null;
-loadStars(renderer.getPixelRatio()).then((s) => {
-  stars = s;
-  sun.obj.add(s.pts);
-  for (const st of s.named) {
-    const d = Math.hypot(...st.pos);
-    const n = addNode("star:" + st.en, sun, {
-      zh: st.zh,
-      en: st.en,
-      cls: "star",
-      radius: 1e6,
-      sig: Math.max(3 * KM_PC, 0.12 * d),
-      view: 0.05 * KM_PC,
-    });
-    n.local = st.pos;
-    n.label.element.textContent = st[state.lang];
-  }
-});
+const stars = await loadStars(renderer.getPixelRatio());
+sun.obj.add(stars.pts);
+for (const st of stars.named) {
+  const d = Math.hypot(...st.pos);
+  const n = addNode("star:" + st.en, sun, {
+    zh: st.zh,
+    en: st.en,
+    cls: "star",
+    radius: 1e6,
+    sig: Math.max(3 * KM_PC, 0.12 * d),
+    view: 0.05 * KM_PC,
+  });
+  n.local = st.pos;
+  n.kind = "star";
+  n.star = st;
+  n.label.element.textContent = st[state.lang];
+}
 updateLocals(state.simJD);
 const startFocus = byId[params.get("focus")] || null;
 const startView = params.get("view") || "solar";

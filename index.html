@@ -80,13 +80,17 @@
         </section>
         <section class="block">
           <div class="eyebrow" data-i18n="sFocus"></div>
-          <div id="focusRead" class="focus"></div>
+          <div class="focusHead">
+            <div id="focusRead" class="focus" aria-live="polite"></div>
+            <span id="focusType" class="tag"></span>
+          </div>
           <div id="distRead" class="readout small"></div>
+          <dl id="facts" class="facts"></dl>
           <div id="prov" class="prov"><i></i><span></span></div>
           <div id="provTime" class="prov hidden"><i></i><span></span></div>
         </section>
-        <section class="block">
-          <div class="eyebrow" data-i18n="sLayers"></div>
+        <details class="block" id="layersBox">
+          <summary class="eyebrow"><span data-i18n="sLayers"></span></summary>
           <div class="layers">
             <label
               ><input type="checkbox" id="lyOrbits" checked /><span
@@ -124,7 +128,7 @@
               ></span
             ></label>
           </div>
-        </section>
+        </details>
         <button
           id="infoBtn"
           class="btn ghost wide"

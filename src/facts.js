@@ -1,0 +1,103 @@
+import { KM_AU, KM_KPC, KM_LY, KM_PC } from "./astro.js";
+
+export function bvToKelvin(bv) {
+  return 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
+}
+
+export function apparentMag(absMag, dKm) {
+  return absMag + 5 * Math.log10(dKm / KM_PC) - 5;
+}
+
+const num = (x, d, lang) =>
+  x.toLocaleString(lang === "zh" ? "zh-TW" : "en-US", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  });
+
+function period(days, F, lang) {
+  const a = Math.abs(days);
+  if (a < 2) return num(a * 24, 2, lang) + " " + F.hours;
+  if (a < 730) return num(a, 2, lang) + " " + F.days;
+  return num(a / 365.25, a < 365.25 * 100 ? 2 : 0, lang) + " " + F.years;
+}
+
+export function bodyFacts(n, ctx) {
+  const { F, lang, dSunKm, fmtDist, parentName } = ctx;
+  const rows = [];
+  const km = (x) => num(x, 0, lang) + " km";
+  const add = (k, v) => rows.push([F[k], v]);
+  const b = n.body;
+  switch (n.kind) {
+    case "sun":
+      add("radius", km(b.radiusKm));
+      add("mass", "1 M☉ = 333,000 M⊕");
+      add("spectral", "G2V · 5,772 K");
+      add("galOrbit", "≈ 230 Myr");
+      break;
+    case "planet":
+      add("radius", km(b.radiusKm));
+      add("mass", num(b.massEarth, b.massEarth < 10 ? 3 : 1, lang) + " M⊕");
+      add("semiMajor", num(b.a, 3, lang) + " AU");
+      add("orbit", period((36000 / b.LDot) * 365.25, F, lang));
+      add("day", period(b.rot, F, lang) + (b.rot < 0 ? " · " + F.retro : ""));
+      add("tilt", num(b.tilt, 2, lang) + "°");
+      break;
+    case "dwarf":
+      add("radius", km(b.radiusKm));
+      add("semiMajor", num(b.a, 2, lang) + " AU");
+      add("orbit", period(Math.pow(b.a, 1.5) * 365.25, F, lang));
+      add("ecc", num(b.e, 3, lang));
+      break;
+    case "moon":
+      add("parent", parentName);
+      add("radius", km(b.radius_km));
+      add("orbitR", km(b.a_km));
+      add(
+        "orbit",
+        period(b.P_days, F, lang) + (b.i_deg > 90 ? " · " + F.retro : ""),
+      );
+      break;
+    case "star":
+      add(
+        "distance",
+        num(dSunKm / KM_LY, dSunKm < 100 * KM_LY ? 2 : 0, lang) + " " + F.ly,
+      );
+      add("appMag", num(apparentMag(n.star.absMag, dSunKm), 2, lang));
+      add("absMag", num(n.star.absMag, 2, lang));
+      add(
+        "temp",
+        "≈ " +
+          num(Math.round(bvToKelvin(n.star.bv) / 100) * 100, 0, lang) +
+          " K",
+      );
+      break;
+    case "galaxy":
+    case "globular":
+      add("distance", fmtDist(dSunKm));
+      add(
+        "radius",
+        n.info.radius >= KM_KPC
+          ? num(n.info.radius / KM_KPC, 1, lang) + " kpc"
+          : num(n.info.radius / KM_PC, 0, lang) + " pc",
+      );
+      break;
+    case "gc":
+      add("distance", fmtDist(dSunKm));
+      add("mass", "4.15 × 10⁶ M☉");
+      break;
+  }
+  if (["planet", "dwarf", "moon"].includes(n.kind))
+    add(
+      "fromSun",
+      fmtDist(dSunKm) +
+        (dSunKm > 0.1 * KM_AU ? " · " + lightTime(dSunKm, F, lang) : ""),
+    );
+  if (F.src[n.kind]) add("source", F.src[n.kind]);
+  return { type: F.types[n.kind] || "", rows: rows };
+}
+
+function lightTime(km, F, lang) {
+  const s = km / 299792.458;
+  if (s < 3600) return num(s / 60, 1, lang) + " " + F.lightMin;
+  return num(s / 3600, 1, lang) + " " + F.lightHr;
+}
