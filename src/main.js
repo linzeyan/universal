@@ -1,0 +1,1078 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  CSS2DRenderer,
+  CSS2DObject,
+} from "three/addons/renderers/CSS2DRenderer.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import * as A from "./astro.js";
+import { DEG, TAU, J2000, KM_AU, KM_PC, KM_KPC, KM_MPC } from "./astro.js";
+import {
+  PLANETS,
+  DWARFS,
+  SUN,
+  MOON_ZH,
+  MOON_COLOR,
+  MOON_POLE,
+  MOON_RATES,
+} from "./bodies.js";
+import MOON_DATA from "./data/moons.json";
+import {
+  bodyMaterial,
+  bodyExtras,
+  saturnRings,
+  sunMaterial,
+} from "./planets.js";
+import { I18N } from "./i18n.js";
+import { planetTexture, glowSprite, softDiscTexture } from "./textures.js";
+import { buildGalaxyDisk } from "./galaxy.js";
+import { makeCosmicWeb, R_REAL_MPC } from "./web.js";
+import galaxiesUrl from "./data/galaxies.bin?url";
+import { gaiaSky, cmbSphere } from "./sky.js";
+import { loadStars } from "./stars.js";
+import { buildLocal } from "./local.js";
+
+const FAR = 1e25;
+const LABEL_PX = 36;
+const SGR_A_RADIUS_KM = 1.2e7;
+
+const appEl = document.getElementById("app");
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  logarithmicDepthBuffer: true,
+});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+appEl.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer();
+labelR.setSize(innerWidth, innerHeight);
+labelR.domElement.className = "label-layer";
+document.body.appendChild(labelR.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  55,
+  innerWidth / innerHeight,
+  1e-3,
+  FAR,
+);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.zoomSpeed = 2;
+controls.maxDistance = 1e24;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(innerWidth, innerHeight),
+  0.3,
+  0.4,
+  0.95,
+);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+scene.add(new THREE.AmbientLight(0xffffff, 0.06));
+
+const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const discTex = softDiscTexture();
+const i18nLabels = [];
+const state = {
+  simJD: A.dateToJD(new Date()),
+  playing: true,
+  speed: 2629800,
+  view: "solar",
+  lang: "zh",
+  layers: {
+    orbits: true,
+    labels: true,
+    belt: true,
+    moons: true,
+    galaxy: true,
+    cosmos: true,
+    web: true,
+  },
+};
+
+function makeLabel(text, cls) {
+  const div = document.createElement("div");
+  div.className = "lbl" + (cls ? " " + cls : "");
+  div.textContent = text;
+  return new CSS2DObject(div);
+}
+
+function tr(el, zh, en) {
+  i18nLabels.push({ el: el, zh: zh, en: en });
+}
+
+const nodes = [];
+const byId = {};
+function addNode(id, parent, o) {
+  const n = {
+    id: id,
+    parent: parent,
+    local: [0, 0, 0],
+    rel: new THREE.Vector3(),
+    obj: new THREE.Group(),
+    radius: o.radius || 1,
+    sig: o.sig || 0,
+    view: o.view || (o.radius || 1) * 5,
+    solar: !!o.solar,
+    moon: !!o.moon,
+    label: null,
+    marker: null,
+  };
+  scene.add(n.obj);
+  if (o.zh) {
+    n.label = makeLabel(o.zh, (o.cls || "") + " hit");
+    n.label.element.addEventListener("pointerdown", (e) => e.stopPropagation());
+    n.label.element.addEventListener("click", () => flyTo(n));
+    tr(n.label.element, o.zh, o.en);
+    n.obj.add(n.label);
+  }
+  if (o.marker !== undefined) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute([0, 0, 0], 3),
+    );
+    n.marker = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        color: o.marker,
+        size: o.markerSize || 6,
+        sizeAttenuation: false,
+        map: discTex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    n.marker.frustumCulled = false;
+    n.obj.add(n.marker);
+  }
+  nodes.push(n);
+  byId[id] = n;
+  return n;
+}
+
+function basisQuaternion(f) {
+  const m = new THREE.Matrix4().makeBasis(v3(f.x), v3(f.y), v3(f.z));
+  return new THREE.Quaternion().setFromRotationMatrix(m);
+}
+
+const gc = addNode("gc", null, {
+  zh: "銀河中心 · 人馬座 A*",
+  en: "Galactic Center · Sgr A*",
+  cls: "gx",
+  radius: SGR_A_RADIUS_KM,
+  sig: 12 * KM_KPC,
+  view: 45 * KM_KPC,
+});
+const galaxy = buildGalaxyDisk();
+const galaxyGroup = new THREE.Group();
+galaxyGroup.add(galaxy.group);
+gc.obj.add(galaxyGroup);
+const bulgeGlow = glowSprite(0xffd9a0, 3.5 * KM_KPC);
+bulgeGlow.material.opacity = 0.5;
+galaxyGroup.add(bulgeGlow);
+const armLabels = galaxy.armLabels.map((a) => {
+  const l = makeLabel("", "gx arm");
+  tr(l.element, a.zh, a.en);
+  galaxyGroup.add(l);
+  return { ...a, obj: l };
+});
+
+const lgDir = v3(A.lbToRender(A.LG_CMB.l, A.LG_CMB.b)).normalize();
+const arrow = new THREE.ArrowHelper(
+  lgDir,
+  new THREE.Vector3(),
+  0.5 * KM_MPC,
+  0x66ccff,
+  0.05 * KM_MPC,
+  0.025 * KM_MPC,
+);
+gc.obj.add(arrow);
+const motionLabel = makeLabel("", "gx");
+motionLabel.position.copy(lgDir).multiplyScalar(0.55 * KM_MPC);
+gc.obj.add(motionLabel);
+tr(
+  motionLabel.element,
+  "本星系群 627 km/s →（相對 CMB）",
+  "Local Group 627 km/s → (rel. CMB)",
+);
+
+const webGroup = new THREE.Group();
+const webData = makeCosmicWeb(
+  makeLabel,
+  new Float32Array(await (await fetch(galaxiesUrl)).arrayBuffer()),
+);
+webGroup.add(webData.points, webData.glows);
+const webBoundary = new THREE.Mesh(
+  new THREE.SphereGeometry(A.R_OBS_MPC * KM_MPC, 48, 24),
+  new THREE.MeshBasicMaterial({
+    color: 0x2a3a66,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.12,
+    depthWrite: false,
+  }),
+);
+const cmb = cmbSphere(A.R_OBS_MPC * KM_MPC);
+if (cmb) webGroup.add(cmb.mesh);
+else webGroup.add(webBoundary);
+const gaia = gaiaSky();
+scene.add(gaia.mesh);
+gc.obj.add(webGroup);
+for (const l of webData.labels) {
+  webGroup.add(l.obj);
+  tr(l.obj.element, l.zh, l.en);
+}
+const local = buildLocal();
+const billboards = [];
+const lateNodes = [];
+function addLateNodes() {
+  for (const m of local.majors) {
+    const n = addNode(m.id, sun, {
+      zh: m.zh,
+      en: m.en,
+      cls: m.kind === "galaxy" ? "gx" : "dwarf",
+      radius: m.radius * 0.05,
+      sig: m.kind === "galaxy" ? m.radius * 10 : m.radius * 40,
+      view: m.radius * 4,
+    });
+    n.local = m.pos;
+    n.viewDir = new THREE.Vector3(...m.pos).negate().normalize();
+    if (m.mesh) {
+      n.obj.add(m.mesh);
+      if (m.mesh.userData.billboard) billboards.push(m.mesh);
+    }
+  }
+}
+const lgLabel = makeLabel("", "gx");
+gc.obj.add(lgLabel);
+tr(lgLabel.element, "本星系群（我們）", "Local Group (us)");
+const uniLabel = makeLabel("", "gx");
+uniLabel.position.set(0, A.R_OBS_MPC * KM_MPC * 0.72, 0);
+webGroup.add(uniLabel);
+tr(
+  uniLabel.element,
+  "可觀測宇宙 · 直徑約 930 億光年",
+  "Observable universe · ~93 Gly across",
+);
+
+const sun = addNode("sun", gc, {
+  zh: SUN.zh,
+  en: SUN.en,
+  cls: "sun",
+  radius: SUN.radiusKm,
+  sig: 3 * KM_KPC,
+  view: 60 * KM_AU,
+  marker: 0xffe9b0,
+  markerSize: 7,
+  solar: true,
+});
+const sunMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(SUN.radiusKm, 64, 64),
+  sunMaterial(),
+);
+sun.obj.add(sunMesh);
+sun.obj.add(glowSprite(0xffe9a0, SUN.radiusKm * 6));
+sun.obj.add(new THREE.PointLight(0xfff5e6, 3, 0, 0));
+
+const orbitsGroup = new THREE.Group();
+sun.obj.add(orbitsGroup);
+function orbitLine(points, color, opacity, scale) {
+  const arr = [];
+  for (const p of points) {
+    const r = A.eclToRender(p);
+    arr.push(r[0] * scale, r[1] * scale, r[2] * scale);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
+  return new THREE.Line(
+    geo,
+    new THREE.LineBasicMaterial({
+      color: color,
+      transparent: true,
+      opacity: opacity,
+    }),
+  );
+}
+
+const bodies = [];
+function addSpinningBody(id, parent, b, o) {
+  const n = addNode(id, parent, o);
+  const pole = new THREE.Group();
+  if (b.poleRa !== undefined)
+    pole.quaternion.copy(basisQuaternion(A.bodyFrame(b.poleRa, b.poleDec)));
+  n.obj.add(pole);
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(b.radiusKm, 64, 48),
+    o.map === undefined
+      ? new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.95 })
+      : bodyMaterial(o.en, o.map),
+  );
+  pole.add(mesh);
+  for (const x of bodyExtras(o.en, b.radiusKm)) pole.add(x);
+  n.lit = [];
+  pole.traverse((c) => {
+    if (c.material && c.material.uniforms && c.material.uniforms.uSunDir)
+      n.lit.push(c.material.uniforms.uSunDir.value);
+  });
+  n.pole = pole;
+  n.mesh = mesh;
+  n.body = b;
+  return n;
+}
+
+for (const p of PLANETS) {
+  const n = addSpinningBody("p:" + p.en, sun, p, {
+    zh: p.name,
+    en: p.en,
+    radius: p.radiusKm,
+    sig: p.a * KM_AU,
+    marker: p.color,
+    solar: true,
+    map: planetTexture(p.color, {
+      bands: p.radiusKm > 2e4,
+      caps: p.en === "Earth" || p.en === "Mars",
+    }),
+  });
+  if (p.rings) n.pole.add(saturnRings());
+  n.orbit = orbitLine(A.orbitEclPoints(p), p.color, 0.4, KM_AU);
+  n.orbit.userData.a = p.a * KM_AU;
+  orbitsGroup.add(n.orbit);
+  n.kind = "planet";
+  bodies.push(n);
+}
+
+for (const d of DWARFS) {
+  const n = addSpinningBody("d:" + d.en, sun, d, {
+    zh: d.name,
+    en: d.en,
+    cls: "dwarf",
+    radius: d.radiusKm,
+    sig: d.a * KM_AU * 0.6,
+    marker: d.color,
+    markerSize: 5,
+    solar: true,
+    map: planetTexture(d.color, {}),
+  });
+  n.orbit = orbitLine(A.orbitEclPoints(d), 0x6b7a99, 0.3, KM_AU);
+  n.orbit.userData.a = d.a * KM_AU;
+  orbitsGroup.add(n.orbit);
+  n.kind = "dwarf";
+  bodies.push(n);
+}
+
+const eclPole = v3(A.eclToRender([0, 0, 1])).normalize();
+function planeAxes(m, host) {
+  let f;
+  if (m.ref_plane === "ecliptic")
+    return [
+      v3(A.eclToRender([1, 0, 0])),
+      v3(A.eclToRender([0, 1, 0])),
+      v3(A.eclToRender([0, 0, 1])),
+    ];
+  if (m.ref_plane === "Laplace")
+    f = A.bodyFrame(m.laplace_pole_ra_deg, m.laplace_pole_dec_deg);
+  else f = A.bodyFrame(host.body.poleRa, host.body.poleDec);
+  return [v3(f.x), v3(f.z).negate(), v3(f.y)];
+}
+function moonElements(m, d) {
+  const r = MOON_RATES[m.name] || {};
+  const dt = d - (m.epoch_jd - J2000);
+  return [
+    (m.node_deg + (r.node || 0) * dt) * DEG,
+    (m.w_deg + (r.w || 0) * dt) * DEG,
+    A.normDeg(m.M_deg + (r.M || 360 / m.P_days) * dt) * DEG,
+  ];
+}
+function moonLocal(m, axes, d) {
+  const [node, w, M] = moonElements(m, d);
+  const e = A.eclFromElements(
+    m.a_km,
+    m.e,
+    m.i_deg * DEG,
+    w,
+    node,
+    A.solveKepler(M, m.e),
+  );
+  const [ax, ay, az] = axes;
+  return [
+    ax.x * e[0] + ay.x * e[1] + az.x * e[2],
+    ax.y * e[0] + ay.y * e[1] + az.y * e[2],
+    ax.z * e[0] + ay.z * e[1] + az.z * e[2],
+  ];
+}
+for (const host of [...bodies]) {
+  for (const m of MOON_DATA.filter((x) => x.parent === host.body.en)) {
+    const body = {
+      ...m,
+      en: m.name,
+      radiusKm: m.radius_km,
+      T: m.P_days * (m.i_deg > 90 ? -1 : 1),
+      color: MOON_COLOR[m.name] || 0xb4aea6,
+    };
+    if (m.name === "Moon")
+      [body.poleRa, body.poleDec, body.W0, body.Wd] = MOON_POLE;
+    const n = addSpinningBody("m:" + m.name, host, body, {
+      zh: MOON_ZH[m.name] || m.name,
+      en: m.name,
+      cls: "moon",
+      radius: m.radius_km,
+      sig: m.a_km,
+      marker: body.color,
+      markerSize: 5,
+      solar: true,
+      moon: true,
+      map: m.name === "Moon" ? null : undefined,
+    });
+    n.axes = planeAxes(m, host);
+    const pts = [];
+    const [node, w] = moonElements(m, 0);
+    for (let i = 0; i <= 256; i++) {
+      const e = A.eclFromElements(
+        m.a_km,
+        m.e,
+        m.i_deg * DEG,
+        w,
+        node,
+        (i / 256) * TAU,
+      );
+      const [ax, ay, az] = n.axes;
+      pts.push(
+        ax.x * e[0] + ay.x * e[1] + az.x * e[2],
+        ax.y * e[0] + ay.y * e[1] + az.y * e[2],
+        ax.z * e[0] + ay.z * e[1] + az.z * e[2],
+      );
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    n.orbit = new THREE.Line(
+      geo,
+      new THREE.LineBasicMaterial({
+        color: 0x8090b0,
+        transparent: true,
+        opacity: 0.3,
+      }),
+    );
+    n.orbit.userData.a = m.a_km;
+    host.obj.add(n.orbit);
+    n.kind = "moon";
+    bodies.push(n);
+  }
+}
+
+const beltGroup = new THREE.Group();
+sun.obj.add(beltGroup);
+{
+  const n = 6000,
+    pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * TAU,
+      r = (2.1 + Math.random() * 1.2) * KM_AU,
+      z = (Math.random() - 0.5) * 0.25 * KM_AU;
+    const p = A.eclToRender([Math.cos(ang) * r, Math.sin(ang) * r, z]);
+    pos.set(p, i * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      color: 0x9b8b7a,
+      size: 1.5,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    }),
+  );
+  pts.frustumCulled = false;
+  beltGroup.add(pts);
+}
+
+function updateLocals(jd) {
+  const tMyr = A.yearsSinceJ2000(jd) / 1e6;
+  const s = A.galToRender(A.sunGalactocentricPc(tMyr));
+  sun.local = [s[0] * KM_PC, s[1] * KM_PC, s[2] * KM_PC];
+  const pjd = A.wrapPlanetJD(jd);
+  const d = pjd - J2000;
+  for (const n of bodies) {
+    const b = n.body;
+    if (n.kind === "planet" || n.kind === "dwarf") {
+      const e =
+        n.kind === "planet" ? A.planetEcl(b, pjd) : A.smallBodyEcl(b, pjd);
+      const r = A.eclToRender(e);
+      n.local = [r[0] * KM_AU, r[1] * KM_AU, r[2] * KM_AU];
+    } else n.local = moonLocal(b, n.axes, d);
+    if (b.W0 !== undefined) n.mesh.rotation.y = (b.W0 + b.Wd * d) * DEG;
+    else if (b.T) n.mesh.rotation.y = TAU * (d / b.T);
+  }
+  sunMesh.rotation.y = (SUN.W0 + SUN.Wd * d) * DEG;
+  beltGroup.quaternion.setFromAxisAngle(eclPole, 0.222 * DEG * d);
+  for (const m of galaxy.mats) m.uniforms.uTimeMyr.value = tMyr;
+  for (const a of armLabels) {
+    const ang = a.ang - galaxy.omegaArms * tMyr;
+    a.obj.position.set(a.R * Math.cos(ang), 0, -a.R * Math.sin(ang));
+  }
+}
+
+let focus = sun;
+function updateRel() {
+  const offF = new Map();
+  let acc = [0, 0, 0];
+  for (let a = focus; a; a = a.parent) {
+    offF.set(a, acc);
+    acc = [acc[0] + a.local[0], acc[1] + a.local[1], acc[2] + a.local[2]];
+  }
+  for (const n of nodes) {
+    const f = offF.get(n);
+    if (f) n.rel.set(-f[0], -f[1], -f[2]);
+    else
+      n.rel
+        .copy(n.parent.rel)
+        .add(_tmp.set(n.local[0], n.local[1], n.local[2]));
+    n.obj.position.copy(n.rel);
+  }
+}
+
+const _tmp = new THREE.Vector3();
+const _tmp2 = new THREE.Vector3();
+const _tmp3 = new THREE.Vector3();
+let pxPerRad = 1;
+function updateProj() {
+  const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
+  const proj = h / (2 * Math.tan((camera.fov * DEG) / 2));
+  for (const m of galaxy.mats) m.uniforms.uProj.value = proj;
+  webData.mat.uniforms.uProj.value = proj;
+  local.mat.uniforms.uProj.value = proj;
+  pxPerRad = innerHeight / (2 * Math.tan((camera.fov * DEG) / 2));
+}
+
+function apparentPx(sizeKm, n) {
+  const d = Math.max(_tmp.copy(n.rel).sub(camera.position).length(), 1e-6);
+  return (sizeKm / d) * pxPerRad;
+}
+
+function updateVisibility(jd) {
+  const uAge = A.universeAgeGyr(jd);
+  const ssOn = uAge >= 9.2,
+    mwOn = uAge >= 0.4,
+    webOn = uAge >= 0.3,
+    clusOn = uAge >= 1.5;
+  const L = state.layers;
+  const showLbl = L.labels;
+  const camGC = _tmp2.copy(gc.rel).sub(camera.position).length();
+  const camD = camera.position.length();
+  const occR =
+    focus && focus.radius < camD ? Math.asin(focus.radius / camD) : 0;
+  const toFocus = _tmp3.copy(camera.position).negate().normalize();
+  const occluded = (n) => {
+    if (n === focus || !occR) return false;
+    const v = _tmp.copy(n.rel).sub(camera.position);
+    const d = v.length();
+    return d > camD && v.angleTo(toFocus) < occR;
+  };
+  for (const n of nodes) {
+    let on = n.solar ? ssOn : true;
+    if (n.moon && !L.moons) on = false;
+    n.obj.visible = on;
+    if (!on) continue;
+    const sigOk =
+      n === focus || (apparentPx(n.sig, n) > LABEL_PX && !occluded(n));
+    const tiny = apparentPx(n.radius, n) < 3;
+    if (n.label) n.label.visible = showLbl && sigOk;
+    if (n.marker) n.marker.visible = sigOk && tiny;
+    if (n.mesh) n.mesh.visible = !tiny || n === focus;
+    if (n.orbit) {
+      const host = n.parent;
+      const op = apparentPx(n.orbit.userData.a, host);
+      n.orbit.visible = L.orbits && op > 12 && n.obj.visible;
+    }
+  }
+  const sunFar = apparentPx(200 * KM_AU, sun) < 60;
+  sun.label.element.textContent = sunFar
+    ? I18N[state.lang].solarSystem
+    : I18N[state.lang].sun;
+  sunMesh.visible = apparentPx(SUN.radiusKm, sun) > 1.5;
+  beltGroup.visible = L.belt && ssOn && apparentPx(3 * KM_AU, sun) > 30;
+  galaxyGroup.visible = mwOn && L.galaxy;
+  const camSun = _tmp2.copy(sun.rel).sub(camera.position).length();
+  const inside = THREE.MathUtils.smoothstep(camSun, 0.2 * KM_KPC, 2 * KM_KPC);
+  for (const m of galaxy.mats) m.uniforms.uAlpha.value = inside;
+  const yrs = Math.abs(A.yearsSinceJ2000(jd));
+  const nowness = 1 - THREE.MathUtils.smoothstep(yrs, 1e6, 5e6);
+  gaia.mat.uniforms.uAlpha.value =
+    (1 - THREE.MathUtils.smoothstep(camSun, 30 * KM_PC, 600 * KM_PC)) * nowness;
+  gaia.mesh.visible = gaia.mat.uniforms.uAlpha.value > 0.001;
+  if (stars) {
+    stars.mat.uniforms.uAlpha.value = nowness;
+    stars.pts.visible = ssOn && nowness > 0.001;
+  }
+  local.mat.uniforms.uAlpha.value = mwOn ? 1 : 0;
+  for (const b of billboards) b.quaternion.copy(camera.quaternion);
+  const camDist = camera.position.length();
+  for (const m of local.majors)
+    if (m.mesh)
+      m.mesh.visible =
+        _tmp.copy(byId[m.id].rel).sub(camera.position).length() < camDist * 1e6;
+  if (cmb) {
+    cmb.mesh.visible = camDist > KM_MPC;
+    const outside = camGC > A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd);
+    cmb.mesh.material.side = outside ? THREE.FrontSide : THREE.BackSide;
+    cmb.mat.uniforms.uAlpha.value = outside
+      ? 0.55
+      : 0.5 * (camGC / (A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd))) ** 2;
+  }
+  bulgeGlow.material.opacity = 0.1 + 0.4 * inside;
+  const armsOn = showLbl && camGC > 18 * KM_KPC && camGC < 400 * KM_KPC;
+  for (const a of armLabels) a.obj.visible = armsOn;
+  const lgOn = L.cosmos && camGC > 80 * KM_KPC && camGC < 60 * KM_MPC;
+  arrow.visible = lgOn;
+  motionLabel.visible = lgOn && showLbl;
+  const farU = camGC > 1.5 * KM_MPC;
+  webGroup.visible = L.web && webOn && farU;
+  webData.glows.visible = clusOn;
+  lgLabel.visible = showLbl && farU && webGroup.visible;
+  uniLabel.visible = showLbl && camGC > 2000 * KM_MPC && webGroup.visible;
+  for (const l of webData.labels)
+    l.obj.visible =
+      showLbl &&
+      webGroup.visible &&
+      camGC > 8 * KM_MPC &&
+      camGC < l.dMpc * KM_MPC * 40;
+  webGroup.scale.setScalar(A.scaleFactor(jd));
+}
+
+let tween = null;
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+function setFocusNode(n) {
+  camera.position.sub(n.rel);
+  controls.target.sub(n.rel);
+  focus = n;
+  controls.minDistance = n.radius * 1.1;
+}
+function flyTo(n, dir, dist) {
+  const prevTarget = controls.target.clone().sub(n.rel);
+  setFocusNode(n);
+  const from = camera.position.clone();
+  const fromDir = from.clone().normalize();
+  const toDir = (dir || n.viewDir || fromDir).clone().normalize();
+  tween = {
+    t: 0,
+    dur: 2.6,
+    fromDir: fromDir,
+    q: new THREE.Quaternion().setFromUnitVectors(fromDir, toDir),
+    d0: Math.log(from.length()),
+    d1: Math.log(Math.max(dist || n.view, controls.minDistance * 1.5)),
+    target0: prevTarget,
+  };
+  controls.enabled = false;
+  markView(null);
+}
+function markView(v) {
+  document
+    .querySelectorAll("#viewSeg button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+}
+
+const VIEWS = {
+  solar: () => [
+    sun,
+    eclPole
+      .clone()
+      .multiplyScalar(0.55)
+      .add(v3(A.eclToRender([0, -1, 0]))),
+    60 * KM_AU,
+    2629800,
+  ],
+  galaxy: () => [
+    gc,
+    new THREE.Vector3(0.25, 0.75, 0.6),
+    45 * KM_KPC,
+    1e7 * 31557600,
+  ],
+  universe: () => [
+    gc,
+    new THREE.Vector3(0.2, 0.45, 0.85),
+    40000 * KM_MPC,
+    1e8 * 31557600,
+  ],
+};
+function setView(v) {
+  state.view = v;
+  const [n, dir, dist, speed] = VIEWS[v]();
+  state.speed = speed;
+  $("speed").value = speedToSlider(speed);
+  $("speedRead").textContent = fmtSpeed(speed);
+  flyTo(n, dir, dist);
+  markView(v);
+}
+
+const MIN_EXP = Math.log10(3600);
+const MAX_EXP = Math.log10(315576e11);
+const sliderToSpeed = (v) =>
+  Math.pow(10, MIN_EXP + (v / 1e3) * (MAX_EXP - MIN_EXP));
+const speedToSlider = (s) =>
+  Math.round(((Math.log10(s) - MIN_EXP) / (MAX_EXP - MIN_EXP)) * 1e3);
+const T_SPAN_YR = 138e8;
+const T_B = Math.log(T_SPAN_YR + 1);
+const sliderToYears = (v) => {
+  const u = v * 2 - 1;
+  return Math.sign(u) * (Math.exp(T_B * Math.abs(u)) - 1);
+};
+const yearsToSlider = (yr) => {
+  const u = Math.sign(yr) * Math.min(1, Math.log(Math.abs(yr) + 1) / T_B);
+  return (u + 1) / 2;
+};
+function fmtSpeed(s) {
+  const T = I18N[state.lang];
+  const yr = s / 31557600;
+  if (yr >= 1e9) return (yr / 1e9).toFixed(2) + " " + T.u_gyr;
+  if (yr >= 1e6) {
+    const m = yr / 1e6;
+    return (m < 100 ? m.toFixed(1) : Math.round(m)) + " " + T.u_myr;
+  }
+  if (yr >= 1) return (yr < 10 ? yr.toFixed(2) : Math.round(yr)) + " " + T.u_yr;
+  const day = s / 86400;
+  if (day >= 1) return day.toFixed(1) + " " + T.u_day;
+  return (s / 3600).toFixed(1) + " " + T.u_hr;
+}
+function fmtDate(jd) {
+  const yrs = A.yearsSinceJ2000(jd),
+    a = Math.abs(yrs),
+    sgn = yrs >= 0 ? "+" : "";
+  if (a > 4e3) {
+    if (a >= 1e8) return `J2000 ${sgn}${(yrs / 1e9).toFixed(3)} Gyr`;
+    if (a >= 1e5) return `J2000 ${sgn}${(yrs / 1e6).toFixed(2)} Myr`;
+    return `J2000 ${sgn}${Math.round(yrs)} ${I18N[state.lang].d_yr}`;
+  }
+  return A.jdToDate(jd).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+}
+function fmtDist(km) {
+  const T = I18N[state.lang];
+  if (km < 1e6) return Math.round(km).toLocaleString() + " km";
+  if (km < 0.05 * KM_PC) return (km / KM_AU).toPrecision(3) + " AU";
+  if (km < 1e3 * KM_PC) return (km / A.KM_LY).toPrecision(3) + " " + T.ly;
+  if (km < 1e3 * KM_KPC) return (km / KM_KPC).toPrecision(3) + " kpc";
+  if (km < 1e3 * KM_MPC) return (km / KM_MPC).toPrecision(3) + " Mpc";
+  return (km / KM_MPC / 1e3).toPrecision(3) + " Gpc";
+}
+
+let scrubbing = false;
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(Math.max((now - last) / 1e3, 0), 0.1);
+  last = now;
+  if (state.playing && !scrubbing) state.simJD += (state.speed * dt) / 86400;
+  updateLocals(state.simJD);
+  updateRel();
+  if (tween) {
+    tween.t += dt / tween.dur;
+    const k = ease(Math.min(1, tween.t));
+    const q = new THREE.Quaternion().slerp(tween.q, k);
+    const dist = Math.exp(tween.d0 + (tween.d1 - tween.d0) * k);
+    camera.position.copy(tween.fromDir).applyQuaternion(q).multiplyScalar(dist);
+    controls.target.copy(tween.target0).multiplyScalar(1 - k);
+    camera.lookAt(controls.target);
+    if (tween.t >= 1) {
+      tween = null;
+      controls.target.set(0, 0, 0);
+      controls.enabled = true;
+    }
+  } else controls.update();
+  camera.updateMatrixWorld();
+  for (const n of nodes) {
+    if (!n.lit || !n.lit.length) continue;
+    _tmp.copy(sun.rel).sub(n.rel).normalize();
+    _tmp.transformDirection(camera.matrixWorldInverse);
+    for (const u of n.lit) u.copy(_tmp);
+  }
+  const camDist = camera.position.length();
+  camera.near = Math.max(1e-3, Math.min(camDist * 1e-3, focus.radius * 0.5));
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.multiplyScalar(1 / camDist);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  gaia.mat.uniforms.uUnscale.value = camDist;
+  updateVisibility(state.simJD);
+  composer.render();
+  labelR.render(scene, camera);
+  if (!scrubbing)
+    $("timeSlider").value = yearsToSlider(A.yearsSinceJ2000(state.simJD)) * 1e5;
+  updateReadouts(camDist);
+  requestAnimationFrame(frame);
+}
+
+const $ = (id) => document.getElementById(id);
+const ICON_PLAY =
+  '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1l7 4-7 4z" fill="currentColor"/></svg>';
+const ICON_PAUSE =
+  '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg>';
+const setText = (el, t) => {
+  if (el.textContent !== t) el.textContent = t;
+};
+
+const PROV_BANDS = [
+  [KM_PC, "fit"],
+  [600 * KM_PC, "obs"],
+  [150 * KM_KPC, "fit"],
+  [5 * KM_MPC, "obs"],
+  [R_REAL_MPC * KM_MPC, "obs"],
+  [4000 * KM_MPC, "ill"],
+  [Infinity, "obs"],
+];
+const LADDER_MARKS = [
+  6371,
+  384400,
+  KM_AU,
+  30.07 * KM_AU,
+  A.KM_LY,
+  8.178 * KM_KPC,
+  765 * KM_KPC,
+  16.5 * KM_MPC,
+  A.R_OBS_MPC * KM_MPC,
+];
+const L_MIN = 3,
+  L_MAX = Math.log10(A.R_OBS_MPC * KM_MPC) + 0.3;
+const ladderPos = (km) =>
+  Math.min(1, Math.max(0, (Math.log10(km) - L_MIN) / (L_MAX - L_MIN)));
+function buildLadder() {
+  const track = $("ladderTrack");
+  track.textContent = "";
+  let lo = 0;
+  for (const [hi, kind] of PROV_BANDS) {
+    const b0 = ladderPos(lo);
+    const b1 = ladderPos(hi);
+    const seg = document.createElement("div");
+    seg.className = "band " + kind;
+    seg.style.bottom = b0 * 100 + "%";
+    seg.style.height = (b1 - b0) * 100 + "%";
+    track.appendChild(seg);
+    lo = hi;
+  }
+  LADDER_MARKS.forEach((km, i) => {
+    const t = document.createElement("div");
+    t.className = "tick";
+    t.style.bottom = ladderPos(km) * 100 + "%";
+    t.dataset.i = i;
+    t.textContent = I18N[state.lang].ladder[i];
+    track.appendChild(t);
+  });
+}
+function fmtSpan(yr) {
+  const a = Math.abs(yr),
+    T = I18N[state.lang];
+  if (a >= 1e9) return (a / 1e9).toFixed(2) + " Gyr";
+  if (a >= 1e6) return (a / 1e6).toFixed(1) + " Myr";
+  return Math.round(a).toLocaleString() + " " + T.d_yr;
+}
+function updateReadouts(camDist) {
+  const T = I18N[state.lang];
+  setText($("timeRead"), fmtDate(state.simJD));
+  setText(
+    $("ageRead"),
+    T.uAge +
+      " " +
+      Math.max(0, A.universeAgeGyr(state.simJD)).toFixed(2) +
+      " Gyr",
+  );
+  setText($("focusRead"), focus.label ? focus.label.element.textContent : "");
+  setText(
+    $("distRead"),
+    fmtDist(Math.max(0, camDist - focus.radius)) +
+      (focus.radius > 1 ? " " + T.fromSurface : ""),
+  );
+  const bi = PROV_BANDS.findIndex(([hi]) => camDist < hi);
+  const kind = PROV_BANDS[bi][1];
+  const prov = $("prov");
+  prov.dataset.kind = kind;
+  setText(prov.lastChild, T.prov[kind] + " · " + T.provBand[bi]);
+  const yr = (state.simJD - A.dateToJD(new Date())) / 365.25;
+  const pt = $("provTime");
+  pt.classList.toggle("hidden", Math.abs(yr) < 300);
+  if (Math.abs(yr) >= 300) setText(pt.lastChild, T.provTime(fmtSpan(yr)));
+  $("ladderMark").style.bottom = ladderPos(camDist) * 100 + "%";
+  $("ladderMark").dataset.kind = kind;
+}
+function applyLayers() {
+  labelR.domElement.style.display = state.layers.labels ? "" : "none";
+}
+function setSpeedFromSlider() {
+  state.speed = sliderToSpeed(+$("speed").value);
+  $("speedRead").textContent = fmtSpeed(state.speed);
+}
+function setPlaying(p) {
+  state.playing = p;
+  $("playBtn").innerHTML =
+    (p ? ICON_PAUSE : ICON_PLAY) +
+    (p ? I18N[state.lang].pause : I18N[state.lang].play);
+}
+function applyLang(lang) {
+  state.lang = lang;
+  const T = I18N[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = T[el.dataset.i18n];
+  });
+  document.querySelectorAll("#presets button").forEach((b, i) => {
+    b.textContent = T.presets[i];
+  });
+  $("infoList").innerHTML = T.infoList
+    .map((x) => "<li>" + x + "</li>")
+    .join("");
+  document
+    .querySelectorAll("#langSeg button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+  setPlaying(state.playing);
+  $("speedRead").textContent = fmtSpeed(state.speed);
+  for (const Lb of i18nLabels) Lb.el.textContent = Lb[lang];
+  buildLadder();
+}
+function closeInfo() {
+  if ($("info").classList.contains("hidden")) return;
+  $("info").classList.add("hidden");
+  $("infoBtn").focus();
+}
+function wireUI() {
+  $("speed").value = speedToSlider(state.speed);
+  $("speedRead").textContent = fmtSpeed(state.speed);
+  $("viewSeg").addEventListener("click", (e) => {
+    const v = e.target.dataset.view;
+    if (v) setView(v);
+  });
+  $("playBtn").addEventListener("click", () => setPlaying(!state.playing));
+  $("speed").addEventListener("input", setSpeedFromSlider);
+  $("presets").addEventListener("click", (e) => {
+    const sec = e.target.dataset.sec;
+    if (!sec) return;
+    state.speed = +sec;
+    $("speed").value = speedToSlider(state.speed);
+    $("speedRead").textContent = fmtSpeed(state.speed);
+  });
+  $("nowBtn").addEventListener("click", () => {
+    state.simJD = A.dateToJD(new Date());
+  });
+  $("timeSlider").addEventListener("input", () => {
+    state.simJD = J2000 + sliderToYears(+$("timeSlider").value / 1e5) * 365.25;
+  });
+  $("timeSlider").addEventListener("pointerdown", () => (scrubbing = true));
+  addEventListener("pointerup", () => (scrubbing = false));
+  $("langSeg").addEventListener("click", (e) => {
+    const l = e.target.dataset.lang;
+    if (l) applyLang(l);
+  });
+  const lyMap = {
+    lyOrbits: "orbits",
+    lyLabels: "labels",
+    lyBelt: "belt",
+    lyMoons: "moons",
+    lyGalaxy: "galaxy",
+    lyCosmos: "cosmos",
+    lyWeb: "web",
+  };
+  for (const id in lyMap)
+    $(id).addEventListener("change", (e) => {
+      state.layers[lyMap[id]] = e.target.checked;
+      applyLayers();
+    });
+  const collapse = (c) => {
+    $("panel").classList.toggle("collapsed", c);
+    $("collapseBtn").setAttribute("aria-expanded", String(!c));
+  };
+  $("collapseBtn").addEventListener("click", () =>
+    collapse(!$("panel").classList.contains("collapsed")),
+  );
+  if (matchMedia("(max-width: 640px)").matches) collapse(true);
+  $("infoBtn").addEventListener("click", () => {
+    const open = !$("info").classList.toggle("hidden");
+    if (open) $("infoClose").focus();
+  });
+  $("infoClose").addEventListener("click", closeInfo);
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return closeInfo();
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      setPlaying(!state.playing);
+    } else if (e.key === "[") {
+      $("speed").value = Math.max(0, +$("speed").value - 25);
+      setSpeedFromSlider();
+    } else if (e.key === "]") {
+      $("speed").value = Math.min(1e3, +$("speed").value + 25);
+      setSpeedFromSlider();
+    }
+  });
+  addEventListener("resize", () => {
+    renderer.setSize(innerWidth, innerHeight);
+    composer.setSize(innerWidth, innerHeight);
+    labelR.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    updateProj();
+  });
+}
+
+const params = new URLSearchParams(location.search);
+if (params.has("t")) state.simJD = A.dateToJD(new Date(params.get("t")));
+if (params.has("paused")) state.playing = false;
+wireUI();
+applyLang(state.lang);
+setPlaying(state.playing);
+applyLayers();
+updateProj();
+addLateNodes();
+sun.obj.add(local.pts);
+let stars = null;
+loadStars(renderer.getPixelRatio()).then((s) => {
+  stars = s;
+  sun.obj.add(s.pts);
+  for (const st of s.named) {
+    const d = Math.hypot(...st.pos);
+    const n = addNode("star:" + st.en, sun, {
+      zh: st.zh,
+      en: st.en,
+      cls: "star",
+      radius: 1e6,
+      sig: Math.max(3 * KM_PC, 0.12 * d),
+      view: 0.05 * KM_PC,
+    });
+    n.local = st.pos;
+    n.label.element.textContent = st[state.lang];
+  }
+});
+updateLocals(state.simJD);
+const startFocus = byId[params.get("focus")] || null;
+const startView = params.get("view") || "solar";
+if (startFocus) {
+  setFocusNode(startFocus);
+  updateRel();
+  camera.position
+    .copy(startFocus.viewDir || new THREE.Vector3(0.3, 0.4, 1))
+    .normalize()
+    .multiplyScalar(+params.get("dist") || startFocus.view);
+  markView(null);
+} else {
+  const [n, dir, dist, speed] = VIEWS[startView]();
+  setFocusNode(n);
+  updateRel();
+  camera.position.copy(dir).normalize().multiplyScalar(dist);
+  if (!params.has("paused")) state.speed = speed;
+  $("speed").value = speedToSlider(state.speed);
+  $("speedRead").textContent = fmtSpeed(state.speed);
+  markView(startView);
+}
+controls.target.set(0, 0, 0);
+controls.update();
+$("loading").classList.add("hidden");
+requestAnimationFrame((t) => {
+  last = t;
+  frame(t);
+});

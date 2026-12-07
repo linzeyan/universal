@@ -1,50 +1,44 @@
-# 太陽系 · 銀河系 單檔 HTML — 建置工具
+# universal — Solar System, Milky Way and observable universe in one WebGL scene.
 #
-# 工作流：
-#   要編輯前先   make fmt   （prettier 展開成易讀，內嵌 three.js 也會展開）
-#   編輯完成後   make min   （html-minifier-terser 壓回交付用單檔）
-#
-# minify 採「不改名、不 compress」（只去空白/註解），所以 fmt↔min 可無損來回，
-# 變數名與程式結構都保留，方便下次再編輯。three.js bundle 為既有壓縮產物、不另處理。
+#   make setup    install tools and dependencies
+#   make run      start the dev server
+#   make check    everything CI gates on; run before push or tag
 
-HTML     := index.html
-PORT     := 8000
-PRETTIER := npx --yes prettier@3
-MINIFIER := npx --yes html-minifier-terser@7
+SHELL := /bin/bash
+PORT  ?= 5173
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt min dev check serve open size backup clean
+.PHONY: help setup run build open test lint fmt check clean
 
-help: ## 顯示可用指令
-	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
-		awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-8s\033[0m %s\n",$$1,$$2}'
+help: ## Show this help
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-fmt: backup ## prettier 展開 HTML（編輯前用）
-	$(PRETTIER) --write $(HTML)
-	@echo "→ 已格式化，可開始編輯 $(HTML)"
+setup: ## Install tools and dependencies
+	pnpm install --frozen-lockfile
+	git config core.hooksPath .githooks
 
-min: backup ## html-minifier-terser 壓縮 HTML（編輯後/交付用）
-	$(MINIFIER) --config-file htmlmin.json -o $(HTML).tmp $(HTML)
-	@mv $(HTML).tmp $(HTML)
-	@$(MAKE) -s size
+run: ## Start the Vite dev server
+	pnpm exec vite --port $(PORT)
 
-dev: fmt ## 等同 fmt（準備編輯）
+build: ## Build the single-file offline page into dist/index.html
+	pnpm exec vite build
 
-check: ## 抽出內嵌 <script> 做 node --check 語法檢查
-	@node -e 'const fs=require("fs"),cp=require("child_process");const h=fs.readFileSync("$(HTML)","utf8");let i=0;for(const m of h.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)){fs.writeFileSync("/tmp/_chk"+i+".js",m[1]);cp.execSync("node --check /tmp/_chk"+i+".js");i++}console.log("✓ "+i+" 個 script 語法 OK")'
+open: build ## Build and open dist/index.html (works from file://)
+	open dist/index.html
 
-serve: ## 本機 HTTP 伺服器（預設埠 8000）
-	python3 -m http.server $(PORT)
+test: ## Unit tests (astronomy math)
+	node --test 'test/*.test.js'
 
-open: ## 用預設瀏覽器開啟（已內嵌，file:// 可離線）
-	open $(HTML)
+# The last line lets .githooks/pre-push skip a tree that already passed.
+lint: ## Format check
+	pnpm exec prettier --check .
+	@git diff --quiet HEAD && git rev-parse 'HEAD^{tree}' >"$$(git rev-parse --git-path lint-ok)" || true
 
-size: ## 顯示檔案大小
-	@echo "$(HTML): $$(du -h $(HTML) | cut -f1)"
+fmt: ## Format in place
+	pnpm exec prettier --write .
 
-backup: ## 變更前快照 .index.html.bak
-	@cp $(HTML) .$(HTML).bak
+check: lint test build ## Everything CI gates on
 
-clean: ## 移除備份與暫存檔
-	@rm -f .$(HTML).bak $(HTML).tmp
-	@echo "→ 已清理"
+clean: ## Remove build output
+	rm -rf dist

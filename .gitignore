@@ -1,3 +1,4 @@
-# build helpers (Makefile)
-.index.html.bak
-index.html.tmp
+node_modules/
+dist/
+/docs
+data/raw/

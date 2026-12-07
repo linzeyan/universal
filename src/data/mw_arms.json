@@ -1,0 +1,103 @@
+{
+  "source": "Reid et al. 2019, ApJ 885, 131 (arXiv:1910.03357), Table 2",
+  "model": "ln(R/R_kink) = -(beta - beta_kink) * tan(psi); psi = psi_lt for beta <= beta_kink, psi_gt for beta > beta_kink",
+  "beta_convention": "Galactocentric azimuth in degrees: 0 toward the Sun, increasing in the direction of Galactic rotation (clockwise seen from the north Galactic pole)",
+  "R0_kpc": 8.15,
+  "R0_err_kpc": 0.15,
+  "Theta0_kms": 236,
+  "Theta0_err_kms": 7,
+  "Zsun_pc": 5.5,
+  "Zsun_err_pc": 5.8,
+  "arm_width_pc_at_R": {
+    "w0_pc": 336,
+    "R_ref_kpc": 8.15,
+    "slope_pc_per_kpc": 36
+  },
+  "bar": null,
+  "arms": [
+    {
+      "name": "3-kpc(N)",
+      "n_sources": 3,
+      "l_tangency_deg": 337.0,
+      "beta_min": 15.0,
+      "beta_max": 18.0,
+      "beta_kink_deg": 15.0,
+      "R_kink_kpc": 3.52,
+      "psi_lt_deg": -4.2,
+      "psi_gt_deg": -4.2,
+      "width_kpc": 0.18
+    },
+    {
+      "name": "Norma",
+      "n_sources": 11,
+      "l_tangency_deg": 327.5,
+      "beta_min": 5.0,
+      "beta_max": 54.0,
+      "beta_kink_deg": 18.0,
+      "R_kink_kpc": 4.46,
+      "psi_lt_deg": -1.0,
+      "psi_gt_deg": 19.5,
+      "width_kpc": 0.14
+    },
+    {
+      "name": "Sct-Cen",
+      "n_sources": 36,
+      "l_tangency_deg": 306.1,
+      "beta_min": 0.0,
+      "beta_max": 104.0,
+      "beta_kink_deg": 23.0,
+      "R_kink_kpc": 4.91,
+      "psi_lt_deg": 14.1,
+      "psi_gt_deg": 12.1,
+      "width_kpc": 0.23
+    },
+    {
+      "name": "Sgr-Car",
+      "n_sources": 35,
+      "l_tangency_deg": 285.6,
+      "beta_min": 2.0,
+      "beta_max": 97.0,
+      "beta_kink_deg": 24.0,
+      "R_kink_kpc": 6.04,
+      "psi_lt_deg": 17.1,
+      "psi_gt_deg": 1.0,
+      "width_kpc": 0.27
+    },
+    {
+      "name": "Local",
+      "n_sources": 28,
+      "l_tangency_deg": null,
+      "beta_min": -8.0,
+      "beta_max": 34.0,
+      "beta_kink_deg": 9.0,
+      "R_kink_kpc": 8.26,
+      "psi_lt_deg": 11.4,
+      "psi_gt_deg": 11.4,
+      "width_kpc": 0.31
+    },
+    {
+      "name": "Perseus",
+      "n_sources": 41,
+      "l_tangency_deg": null,
+      "beta_min": -23.0,
+      "beta_max": 115.0,
+      "beta_kink_deg": 40.0,
+      "R_kink_kpc": 8.87,
+      "psi_lt_deg": 10.3,
+      "psi_gt_deg": 8.7,
+      "width_kpc": 0.35
+    },
+    {
+      "name": "Outer",
+      "n_sources": 11,
+      "l_tangency_deg": null,
+      "beta_min": -16.0,
+      "beta_max": 71.0,
+      "beta_kink_deg": 18.0,
+      "R_kink_kpc": 12.24,
+      "psi_lt_deg": 3.0,
+      "psi_gt_deg": 9.4,
+      "width_kpc": 0.65
+    }
+  ]
+}
