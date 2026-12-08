@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SUN_RGB } from "./color.js";
 import sunUrl from "./data/tex/sun.jpg";
 import mercuryUrl from "./data/tex/mercury.jpg";
 import venusUrl from "./data/tex/venus_atmosphere.jpg";
@@ -14,8 +15,8 @@ import uranusUrl from "./data/tex/uranus.jpg";
 import neptuneUrl from "./data/tex/neptune.jpg";
 
 const loader = new THREE.TextureLoader();
-function tex(url) {
-  const t = loader.load(url);
+function tex(url, onLoad) {
+  const t = loader.load(url, onLoad);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
@@ -38,8 +39,8 @@ const ATMOS = {
   Mars: [0xffa070, 0.25],
   Jupiter: [0xffe6c0, 0.35],
   Saturn: [0xffe6c0, 0.35],
-  Uranus: [0x9fe8f0, 0.5],
-  Neptune: [0x6f8fff, 0.5],
+  Uranus: [0xdbf3ff, 0.5],
+  Neptune: [0xcef1ff, 0.5],
   Titan: [0xffb060, 0.8],
 };
 
@@ -121,14 +122,55 @@ void main() {
   return new THREE.Mesh(new THREE.SphereGeometry(radius * 1.03, 64, 48), m);
 }
 
+const TRUE_COLOR = {
+  Uranus: [0.706, 0.898, 1],
+  Neptune: [0.616, 0.88, 1],
+};
+
+const srgbToLinear = (v) =>
+  v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+function recolor(tex, target) {
+  const img = tex.image;
+  const cv = document.createElement("canvas");
+  cv.width = img.width;
+  cv.height = img.height;
+  const g = cv.getContext("2d");
+  g.drawImage(img, 0, 0);
+  const im = g.getImageData(0, 0, cv.width, cv.height),
+    d = im.data;
+  const L = new Float32Array(d.length / 4);
+  let sum = 0;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    L[p] = luma([
+      srgbToLinear(d[i] / 255),
+      srgbToLinear(d[i + 1] / 255),
+      srgbToLinear(d[i + 2] / 255),
+    ]);
+    sum += L[p];
+  }
+  const k = 1 / (sum / L.length);
+  const tl = luma(target);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++)
+    for (let c = 0; c < 3; c++)
+      d[i + c] = linearToSrgb8(Math.min(1, (target[c] / tl) * L[p] * k * 0.5));
+  g.putImageData(im, 0, 0);
+  tex.image = cv;
+  tex.needsUpdate = true;
+}
+const linearToSrgb8 = (v) =>
+  Math.round(
+    255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055),
+  );
+
 export function bodyMaterial(name, fallbackMap) {
   if (name === "Earth") return earthMaterial();
   const url = MAPS[name];
-  return new THREE.MeshStandardMaterial({
-    map: url ? tex(url) : fallbackMap,
-    roughness: 0.95,
-    metalness: 0,
-  });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+  const target = TRUE_COLOR[name];
+  mat.map = url ? tex(url, target && ((t) => recolor(t, target))) : fallbackMap;
+  return mat;
 }
 
 export function bodyExtras(name, radius) {
@@ -165,17 +207,20 @@ export function saturnRings() {
 
 export function sunMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: tex(sunUrl) } },
+    uniforms: {
+      uMap: { value: tex(sunUrl) },
+      uTint: { value: new THREE.Vector3(...SUN_RGB) },
+    },
     vertexShader: VIEW_VERT,
     fragmentShader: `${LOGDEPTH_F}
-uniform sampler2D uMap;
+uniform sampler2D uMap; uniform vec3 uTint;
 varying vec2 vUv; varying vec3 vN; varying vec3 vView;
 void main() {
   #include <logdepthbuf_fragment>
   float mu = max(dot(normalize(vN), normalize(vView)), 0.0);
   float limb = 1.0 - 0.6 * (1.0 - mu) - 0.2 * (1.0 - mu) * (1.0 - mu);
   vec3 t = texture2D(uMap, vUv).rgb;
-  vec3 c = mix(vec3(dot(t, vec3(0.3, 0.55, 0.15))), t, 0.35) * vec3(1.0, 0.95, 0.86);
+  vec3 c = mix(vec3(dot(t, vec3(0.3, 0.55, 0.15))), t, 0.2) * uTint;
   gl_FragColor = vec4(c * limb * 3.0, 1.0);
 }`,
   });

@@ -34,6 +34,8 @@ import galaxiesUrl from "./data/galaxies.bin?url";
 import { gaiaSky, cmbSphere } from "./sky.js";
 import { loadStars } from "./stars.js";
 import { bodyFacts } from "./facts.js";
+import { bvToRgb, SUN_RGB } from "./color.js";
+const linColor = (rgb) => new THREE.Color().setRGB(...rgb);
 import { buildLocal } from "./local.js";
 
 const FAR = 1e25;
@@ -97,6 +99,7 @@ const state = {
     galaxy: true,
     cosmos: true,
     web: true,
+    trails: true,
   },
 };
 
@@ -180,7 +183,7 @@ const galaxy = buildGalaxyDisk();
 const galaxyGroup = new THREE.Group();
 galaxyGroup.add(galaxy.group);
 gc.obj.add(galaxyGroup);
-const bulgeGlow = glowSprite(0xffd9a0, 3.5 * KM_KPC);
+const bulgeGlow = glowSprite(linColor(bvToRgb(1.1)), 3.5 * KM_KPC);
 bulgeGlow.material.opacity = 0.5;
 galaxyGroup.add(bulgeGlow);
 const armLabels = galaxy.armLabels.map((a) => {
@@ -277,7 +280,7 @@ const sun = addNode("sun", gc, {
   radius: SUN.radiusKm,
   sig: 3 * KM_KPC,
   view: 60 * KM_AU,
-  marker: 0xffe9b0,
+  marker: linColor(SUN_RGB),
   markerSize: 7,
   solar: true,
 });
@@ -288,8 +291,8 @@ const sunMesh = new THREE.Mesh(
   sunMaterial(),
 );
 sun.obj.add(sunMesh);
-sun.obj.add(glowSprite(0xffe9a0, SUN.radiusKm * 6));
-sun.obj.add(new THREE.PointLight(0xfff5e6, 3, 0, 0));
+sun.obj.add(glowSprite(linColor(SUN_RGB), SUN.radiusKm * 6));
+sun.obj.add(new THREE.PointLight(linColor(SUN_RGB), 3, 0, 0));
 
 const orbitsGroup = new THREE.Group();
 sun.obj.add(orbitsGroup);
@@ -456,6 +459,122 @@ for (const host of [...bodies]) {
     host.obj.add(n.orbit);
     n.kind = "moon";
     bodies.push(n);
+  }
+}
+
+const TRAIL_N = 600;
+const KMS_DAY = 86400;
+function trailLine(rgb, n) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(n * 3), 3),
+  );
+  const col = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) {
+    const f = Math.pow(1 - k / (n - 1), 1.5);
+    col.set([rgb[0] * f, rgb[1] * f, rgb[2] * f], k * 3);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const line = new THREE.Line(
+    geo,
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  line.frustumCulled = false;
+  return line;
+}
+const trailNodes = [sun, ...bodies.filter((n) => n.kind === "planet")];
+for (const n of trailNodes) {
+  const c = n === sun ? SUN_RGB : new THREE.Color(n.body.color).toArray();
+  n.trail = trailLine(c, TRAIL_N);
+  scene.add(n.trail);
+}
+const sunPathGal = trailLine(SUN_RGB, 800);
+gc.obj.add(sunPathGal);
+const velArrow = new THREE.ArrowHelper(
+  new THREE.Vector3(1, 0, 0),
+  new THREE.Vector3(),
+  1,
+  linColor(SUN_RGB),
+);
+velArrow.line.material.transparent = true;
+velArrow.line.material.opacity = 0.7;
+sun.obj.add(velArrow);
+const velLabel = makeLabel("", "vel");
+sun.obj.add(velLabel);
+const _sunS = new Float64Array(TRAIL_N * 3);
+
+function sunGalKm(jd, out, o) {
+  const s = A.galToRender(A.sunGalactocentricPc(A.yearsSinceJ2000(jd) / 1e6));
+  out[o] = s[0] * KM_PC;
+  out[o + 1] = s[1] * KM_PC;
+  out[o + 2] = s[2] * KM_PC;
+}
+function updateTrails(jd, camDist) {
+  const L = state.layers;
+  const camSun = _tmp.copy(sun.rel).sub(camera.position).length();
+  const near = L.trails && sun.obj.visible && camSun < 0.5 * KM_PC;
+  const winDays = Math.min(
+    (3 * camSun) / ((A.V0_KMS + A.V_SUN) * KMS_DAY),
+    300 * 365.25,
+  );
+  const step = winDays / (TRAIL_N - 1);
+  if (near)
+    for (let k = 0; k < TRAIL_N; k++) sunGalKm(jd - k * step, _sunS, k * 3);
+  for (const n of trailNodes) {
+    const on =
+      near &&
+      n.obj.visible &&
+      (n === sun || apparentPx(n.orbit.userData.a, sun) > 12);
+    n.trail.visible = on;
+    if (!on) continue;
+    const pos = n.trail.geometry.attributes.position;
+    const p0 = n === sun ? null : A.planetEcl(n.body, A.wrapPlanetJD(jd));
+    for (let k = 0; k < TRAIL_N; k++) {
+      let dx = _sunS[k * 3] - _sunS[0],
+        dy = _sunS[k * 3 + 1] - _sunS[1],
+        dz = _sunS[k * 3 + 2] - _sunS[2];
+      if (p0) {
+        const e = A.planetEcl(n.body, A.wrapPlanetJD(jd - k * step));
+        const r = A.eclToRender([e[0] - p0[0], e[1] - p0[1], e[2] - p0[2]]);
+        dx += r[0] * KM_AU;
+        dy += r[1] * KM_AU;
+        dz += r[2] * KM_AU;
+      }
+      pos.setXYZ(k, n.rel.x + dx, n.rel.y + dy, n.rel.z + dz);
+    }
+    pos.needsUpdate = true;
+  }
+  const v = A.galToRender(A.sunVelocityKms(A.yearsSinceJ2000(jd) / 1e6));
+  const speed = Math.hypot(...v);
+  velArrow.visible = velLabel.visible = near;
+  if (near) {
+    const len = 0.35 * camSun;
+    velArrow.setDirection(_tmp2.set(v[0], v[1], v[2]).normalize());
+    velArrow.setLength(len, len * 0.08, len * 0.04);
+    velLabel.position.copy(_tmp2).multiplyScalar(len * 1.08);
+    velLabel.element.textContent =
+      Math.round(speed) + " km/s · " + I18N[state.lang].velGal;
+  }
+  state.vGalKms = speed;
+  const camGC = _tmp.copy(gc.rel).sub(camera.position).length();
+  sunPathGal.visible =
+    L.trails && L.galaxy && camGC > 0.8 * KM_KPC && camGC < 400 * KM_KPC;
+  if (sunPathGal.visible) {
+    const pos = sunPathGal.geometry.attributes.position,
+      span = 250 * 365.25e6;
+    for (let k = 0; k < 800; k++) {
+      const s = A.galToRender(
+        A.sunGalactocentricPc(A.yearsSinceJ2000(jd - (k * span) / 799) / 1e6),
+      );
+      pos.setXYZ(k, s[0] * KM_PC, s[1] * KM_PC, s[2] * KM_PC);
+    }
+    pos.needsUpdate = true;
   }
 }
 
@@ -791,6 +910,7 @@ function frame(now) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   gaia.mat.uniforms.uUnscale.value = camDist;
   updateVisibility(state.simJD);
+  updateTrails(state.simJD, camDist);
   composer.render();
   labelR.render(scene, camera);
   if (!scrubbing)
@@ -870,6 +990,7 @@ function renderFacts() {
     dSunKm: _tmp.copy(focus.rel).sub(sun.rel).length(),
     fmtDist: fmtDist,
     parentName: focus.parent?.label?.element.textContent || "",
+    vGalKms: state.vGalKms || 0,
   });
   setText($("focusType"), type);
   const dl = $("facts");
@@ -996,6 +1117,7 @@ function wireUI() {
     lyGalaxy: "galaxy",
     lyCosmos: "cosmos",
     lyWeb: "web",
+    lyTrails: "trails",
   };
   for (const id in lyMap)
     $(id).addEventListener("change", (e) => {

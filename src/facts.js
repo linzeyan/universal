@@ -1,8 +1,5 @@
 import { KM_AU, KM_KPC, KM_LY, KM_PC } from "./astro.js";
-
-export function bvToKelvin(bv) {
-  return 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
-}
+import { bvToKelvin } from "./color.js";
 
 export function apparentMag(absMag, dKm) {
   return absMag + 5 * Math.log10(dKm / KM_PC) - 5;
@@ -33,6 +30,9 @@ export function bodyFacts(n, ctx) {
       add("mass", "1 M☉ = 333,000 M⊕");
       add("spectral", "G2V · 5,772 K");
       add("galOrbit", "≈ 230 Myr");
+      add("vGal", num(ctx.vGalKms, 0, lang) + " km/s");
+      add("vLsr", "18 km/s");
+      add("vCmb", "370 km/s");
       break;
     case "planet":
       add("radius", km(b.radiusKm));

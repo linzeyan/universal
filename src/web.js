@@ -8,6 +8,7 @@ import {
   lbToRender,
 } from "./astro.js";
 import { glowSprite } from "./textures.js";
+import { bvToRgb, grToBv } from "./color.js";
 
 const STRUCT = [
   ["室女座星系團", "Virgo Cluster", 279.7, 74.5, 16.5, 0.6],
@@ -60,6 +61,19 @@ const FRAG = `
 
 export const R_REAL_MPC = 300;
 
+const grByType = (t) =>
+  t <= -4
+    ? 0.77
+    : t <= 0
+      ? 0.72
+      : t <= 2
+        ? 0.65
+        : t <= 4
+          ? 0.58
+          : t <= 6
+            ? 0.5
+            : 0.42;
+
 export function makeCosmicWeb(makeLabel, real) {
   const R = R_OBS_MPC;
   const g = () =>
@@ -79,10 +93,6 @@ export function makeCosmicWeb(makeLabel, real) {
     rt = [],
     asp = [],
     ty = [];
-  const cEll = new THREE.Color(0xffc28a),
-    cEll2 = new THREE.Color(0xff9a6b),
-    cSpi = new THREE.Color(0x8fb6ff),
-    cFaint = new THREE.Color(0x6b7aa8);
   const gal = (mpc, sizeKpc, type, c, observed) => {
     if (!observed && Math.hypot(mpc[0], mpc[1], mpc[2]) < R_REAL_MPC) return;
     px.push(mpc[0] * KM_MPC, mpc[1] * KM_MPC, mpc[2] * KM_MPC);
@@ -94,26 +104,25 @@ export function makeCosmicWeb(makeLabel, real) {
     );
     cx.push(c.r, c.g, c.b);
   };
-  const ellColor = () =>
-    (Math.random() < 0.5 ? cEll : cEll2)
-      .clone()
-      .offsetHSL(0, 0, (Math.random() - 0.5) * 0.14);
-  const spiColor = () =>
-    cSpi
-      .clone()
-      .offsetHSL((Math.random() - 0.5) * 0.04, 0, (Math.random() - 0.5) * 0.18);
+  const grColor = (gr) =>
+    new THREE.Color().setRGB(
+      ...bvToRgb(grToBv(gr + (Math.random() - 0.5) * 0.06)),
+    );
+  const ellColor = () => grColor(0.77);
+  const spiColor = () => grColor(0.5);
   const scatter = (c, s) => [c[0] + g() * s, c[1] + g() * s, c[2] + g() * s];
   const nodes = [],
     labels = [];
   for (let i = 0; i < real.length; i += 5) {
     const mk = real[i + 3],
       t = real[i + 4];
-    const sp = t > 10 ? Math.random() < 0.5 : t > 0;
+    const known = t <= 10;
+    const sp = known ? t > 0 : Math.random() < 0.5;
     gal(
       galToRender([real[i], real[i + 1], real[i + 2]]),
       Math.min(80, Math.max(4, 18 * Math.pow(10, -0.2 * (mk + 24)))),
       sp ? 1 : 0,
-      sp ? spiColor() : ellColor(),
+      grColor(known ? grByType(t) : sp ? 0.55 : 0.75),
       true,
     );
   }
@@ -132,7 +141,7 @@ export function makeCosmicWeb(makeLabel, real) {
         sp ? spiColor() : ellColor(),
       );
     }
-    gal(c, 150 + rich * 150, 0, cEll.clone().offsetHSL(0, 0, 0.14));
+    gal(c, 150 + rich * 150, 0, ellColor());
     const lab = makeLabel(st[0], "gx");
     lab.position.set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC);
     labels.push({ obj: lab, zh: st[0], en: st[1], dMpc: st[4] });
@@ -185,7 +194,9 @@ export function makeCosmicWeb(makeLabel, real) {
           ),
           15 + Math.random() * 20,
           sp ? 1 : 0,
-          (sp ? spiColor() : ellColor()).lerp(cFaint, Math.random() * 0.4),
+          (sp ? spiColor() : ellColor()).multiplyScalar(
+            1 - Math.random() * 0.4,
+          ),
         );
       }
     }
@@ -209,7 +220,7 @@ export function makeCosmicWeb(makeLabel, real) {
       p,
       15 + Math.random() * 20,
       sp ? 1 : 0,
-      (sp ? spiColor() : ellColor()).lerp(cFaint, 0.35 + Math.random() * 0.4),
+      (sp ? spiColor() : ellColor()).multiplyScalar(0.6 - Math.random() * 0.3),
     );
   }
   const geo = new THREE.BufferGeometry();
@@ -241,7 +252,10 @@ export function makeCosmicWeb(makeLabel, real) {
   const glows = new THREE.Group();
   for (const n of nodes) {
     if (n.rich < 0.55) continue;
-    const glow = glowSprite(0xffdca0, (2 + n.rich * 5) * KM_MPC);
+    const glow = glowSprite(
+      new THREE.Color().setRGB(...bvToRgb(grToBv(0.77))),
+      (2 + n.rich * 5) * KM_MPC,
+    );
     glow.position.set(n.c[0] * KM_MPC, n.c[1] * KM_MPC, n.c[2] * KM_MPC);
     glows.add(glow);
   }

@@ -612,6 +612,13 @@ summary:focus-visible {
   letter-spacing: 0.3px;
   opacity: 0.75;
 }
+.lbl.vel {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
 .lbl.star {
   color: #e8eefc;
   font-size: 10px;

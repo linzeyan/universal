@@ -1,10 +1,14 @@
 import * as THREE from "three";
-import { DEG, KM_KPC, KM_PC, TAU } from "./astro.js";
+import { DEG, KM_KPC, KM_PC, TAU, V0_KMS } from "./astro.js";
 import ARMS from "./data/mw_arms.json";
+import { bvToRgb, HII_RGB } from "./color.js";
 
 const KMSKPC_TO_RAD_MYR = 1.0227121650537077e-3;
 const OMEGA_ARMS = 28 * KMSKPC_TO_RAD_MYR;
 const OMEGA_BAR = 39 * KMSKPC_TO_RAD_MYR;
+const THICK_LAG_KMS = 30;
+const omegaAt = (Rkpc, lagKms) =>
+  ((V0_KMS - lagKms) / Math.sqrt(Rkpc * Rkpc + 0.36)) * KMSKPC_TO_RAD_MYR;
 const BAR_ANGLE = 27 * DEG;
 const ARM_EXTEND_DEG = 150;
 const WIDTH_SLOPE = ARMS.arm_width_pc_at_R.slope_pc_per_kpc / 1000;
@@ -90,14 +94,16 @@ function sampleArms(count, push) {
   }
 }
 
+const bv = (x) => new THREE.Color().setRGB(...bvToRgb(x));
+
 export function buildGalaxyDisk() {
   const cols = {
-    old: new THREE.Color(0xffe8c8),
-    bulge: new THREE.Color(0xffc985),
-    thick: new THREE.Color(0xffdcae),
-    halo: new THREE.Color(0xfff0d0),
-    young: new THREE.Color(0xa9c8ff),
-    hii: new THREE.Color(0xff5f9e),
+    old: bv(0.95),
+    bulge: bv(1.1),
+    thick: bv(1.0),
+    halo: bv(0.75),
+    young: bv(0.0),
+    hii: new THREE.Color().setRGB(...HII_RGB),
     dust: new THREE.Color(0x140c06),
   };
   const stars = [],
@@ -132,8 +138,8 @@ export function buildGalaxyDisk() {
       Math.random() * TAU,
       z,
       0.4,
-      OMEGA_ARMS,
-      0.07,
+      omegaAt(R, 0),
+      0.09,
       tint(cols.old, 0.08),
     );
   }
@@ -148,8 +154,8 @@ export function buildGalaxyDisk() {
       Math.random() * TAU,
       z,
       0.5,
-      OMEGA_ARMS,
-      0.05,
+      omegaAt(R, THICK_LAG_KMS),
+      0.038,
       tint(cols.thick, 0.08),
     );
   }
@@ -169,7 +175,7 @@ export function buildGalaxyDisk() {
       r * cz * 0.6,
       0.15,
       0,
-      0.03,
+      0.023,
       tint(cols.halo, 0.1),
     );
   }
@@ -188,7 +194,7 @@ export function buildGalaxyDisk() {
       z,
       0.3,
       OMEGA_BAR,
-      0.06,
+      0.075,
       tint(cols.bulge, 0.1),
     );
   }
@@ -201,7 +207,7 @@ export function buildGalaxyDisk() {
       randn() * 0.2,
       0.4,
       OMEGA_ARMS,
-      0.08,
+      0.09,
       tint(cols.old, 0.1),
     );
   });
@@ -214,7 +220,7 @@ export function buildGalaxyDisk() {
       randn() * 0.09,
       0.25,
       OMEGA_ARMS,
-      0.28,
+      0.038,
       tint(cols.young, 0.12),
     );
   });
@@ -227,7 +233,7 @@ export function buildGalaxyDisk() {
       randn() * 0.05,
       0.12 + Math.random() * 0.2,
       OMEGA_ARMS,
-      0.5,
+      0.19,
       cols.hii,
     );
   });

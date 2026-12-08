@@ -209,6 +209,13 @@ export function sunGalactocentricPc(tMyr) {
 }
 
 const H0_GYR = 1 / 13.97;
+export function sunVelocityKms(tMyr) {
+  const h = 1e-3,
+    a = sunGalactocentricPc(tMyr - h),
+    b = sunGalactocentricPc(tMyr + h);
+  return [0, 1, 2].map((i) => (b[i] - a[i]) / (2 * h) / KMS_TO_PC_PER_MYR);
+}
+
 const OMEGA_L = 0.685;
 const T_CH = 2 / (3 * H0_GYR * Math.sqrt(OMEGA_L));
 const A_NORM = 1 / Math.pow(Math.sinh(13.8 / T_CH), 2 / 3);

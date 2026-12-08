@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { DEG, KM_KPC, KM_PC, TAU, galToRender, eqToRender } from "./astro.js";
+import { bvToRgb, HII_RGB, linToSrgb255 } from "./color.js";
 import GLOBULARS from "./data/globulars.json";
 import LOCAL_GROUP from "./data/localgroup.json";
 
@@ -95,6 +96,9 @@ const GLOB_NAMES = {
   M4: ["M4", "M4"],
 };
 
+const css = (bv) => linToSrgb255(bvToRgb(bv)).join(",");
+const HII_CSS = linToSrgb255(HII_RGB).join(",");
+
 function spiralTexture(irregular) {
   const S = 512,
     cv = document.createElement("canvas");
@@ -115,12 +119,12 @@ function spiralTexture(irregular) {
       const a = Math.random() * TAU;
       const sx = Math.cos(a) * r * 1.3,
         sy = Math.sin(a) * r * 0.7;
-      blob(h + sx, h + sy, 10 + Math.random() * 30, "200,215,255", 0.03);
+      blob(h + sx, h + sy, 10 + Math.random() * 30, css(0.3), 0.03);
     }
-    blob(h, h, h * 0.5, "255,235,210", 0.2);
+    blob(h, h, h * 0.5, css(0.7), 0.2);
   } else {
-    blob(h, h, h, "255,225,190", 0.08);
-    blob(h, h, h * 0.3, "255,225,180", 0.45);
+    blob(h, h, h, css(0.9), 0.08);
+    blob(h, h, h * 0.3, css(1.0), 0.45);
     for (let arm = 0; arm < 2; arm++)
       for (let i = 0; i < 900; i++) {
         const t = Math.random() * 3.2;
@@ -131,7 +135,7 @@ function spiralTexture(irregular) {
           h + Math.cos(a) * r,
           h + Math.sin(a) * r,
           4 + Math.random() * 12,
-          Math.random() < 0.08 ? "255,120,170" : "170,200,255",
+          Math.random() < 0.08 ? HII_CSS : css(0.0),
           0.035,
         );
       }
@@ -190,8 +194,8 @@ export function buildLocal(pixelRatio) {
     size = [],
     mag = [],
     col = [];
-  const cGlob = new THREE.Color(0xffe2b8),
-    cDwarf = new THREE.Color(0xdfe4ff);
+  const cGlob = new THREE.Color().setRGB(...bvToRgb(0.7)),
+    cDwarf = new THREE.Color().setRGB(...bvToRgb(0.75));
   const majors = [];
   for (const g of GLOBULARS) {
     if (g.Mv === null) continue;

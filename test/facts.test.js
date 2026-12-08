@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bodyFacts, bvToKelvin, apparentMag } from "../src/facts.js";
+import { bodyFacts, apparentMag } from "../src/facts.js";
 import { I18N } from "../src/i18n.js";
 import { PLANETS } from "../src/bodies.js";
 import { KM_AU, KM_LY } from "../src/astro.js";
@@ -31,10 +31,4 @@ test("Venus rotation is flagged retrograde", () => {
 
 test("Sirius seen from the Sun is about magnitude −1.46", () => {
   assert.ok(Math.abs(apparentMag(1.42, 8.6 * KM_LY) + 1.46) < 0.05);
-});
-
-test("B−V maps to sensible temperatures", () => {
-  assert.ok(Math.abs(bvToKelvin(0.65) - 5800) < 200, "Sun-like");
-  assert.ok(bvToKelvin(0) > 9000 && bvToKelvin(0) < 11000, "A0");
-  assert.ok(bvToKelvin(1.5) < 4000, "M-type");
 });

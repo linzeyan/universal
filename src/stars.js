@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { KM_PC } from "./astro.js";
+import { bvToRgb } from "./color.js";
 import starsUrl from "./data/stars.bin?url";
 import NAMES from "./data/stars_names.json";
 
@@ -57,24 +58,6 @@ export const STAR_ZH = {
   "Proxima Centauri": "比鄰星",
   "Barnard's Star": "巴納德星",
 };
-
-function bvToRgb(bv) {
-  bv = Math.min(Math.max(bv, -0.4), 2.0);
-  const T = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
-  const t = T / 100;
-  let r, g, b;
-  if (t <= 66) {
-    r = 255;
-    g = 99.47 * Math.log(t) - 161.12;
-    b = t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04;
-  } else {
-    r = 329.7 * Math.pow(t - 60, -0.1332);
-    g = 288.12 * Math.pow(t - 60, -0.0755);
-    b = 255;
-  }
-  const c = (x) => Math.min(Math.max(x, 0), 255) / 255;
-  return [c(r), c(g), c(b)];
-}
 
 const VERT = `
   #include <common>
