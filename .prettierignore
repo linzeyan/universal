@@ -1,4 +1,5 @@
 dist/
+dist-web/
 docs/
 pnpm-lock.yaml
 data/raw/

@@ -170,6 +170,18 @@ canvas {
   color: #0b0c10;
   font-weight: 600;
 }
+.seg.exp {
+  margin-top: 8px;
+}
+.seg.exp button {
+  padding: 6px 0;
+  font-size: 12px;
+}
+.seg.exp button.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  font-weight: 500;
+}
 .seg.mini {
   flex: 0 0 auto;
 }

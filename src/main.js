@@ -58,6 +58,12 @@ const WEB_BRIGHTNESS = [
   [2000, 0.018],
   [25000, 0.06],
 ];
+const WEB_BRIGHTNESS_EYE = [
+  [60, 0.15],
+  [300, 0.025],
+  [2000, 0.005],
+  [25000, 0.012],
+];
 const CMB_OUT = 0.05;
 function logInterp(x, table) {
   if (x <= table[0][0]) return table[0][1];
@@ -78,6 +84,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 appEl.appendChild(renderer.domElement);
+const starsP = loadStars(renderer.getPixelRatio());
 const labelR = new CSS2DRenderer();
 labelR.setSize(innerWidth, innerHeight);
 labelR.domElement.className = "label-layer";
@@ -119,6 +126,7 @@ const state = {
   speed: 2629800,
   view: "solar",
   follow: false,
+  exposure: "eye",
   lang: "zh",
   layers: {
     orbits: true,
@@ -239,12 +247,20 @@ tr(
 );
 
 const webGroup = new THREE.Group();
-const webData = makeCosmicWeb(
-  makeLabel,
-  new Float32Array(await (await fetch(galaxiesUrl)).arrayBuffer()),
-  await (await fetch(webUrl)).arrayBuffer(),
-);
-webGroup.add(webData.points, webData.proc.group);
+let webData = null;
+async function loadWeb() {
+  const [g, w] = await Promise.all(
+    [galaxiesUrl, webUrl].map(async (u) => (await fetch(u)).arrayBuffer()),
+  );
+  webData = makeCosmicWeb(makeLabel, new Float32Array(g), w);
+  webData.uniforms.uProj.value = projPx;
+  webGroup.add(webData.points, webData.proc.group);
+  for (const l of webData.labels) {
+    webGroup.add(l.obj);
+    tr(l.obj.element, l.zh, l.en);
+    l.obj.element.textContent = l[state.lang];
+  }
+}
 const webBoundary = new THREE.Mesh(
   new THREE.SphereGeometry(A.R_OBS_MPC * KM_MPC, 48, 24),
   new THREE.MeshBasicMaterial({
@@ -261,10 +277,6 @@ else webGroup.add(webBoundary);
 const gaia = gaiaSky();
 scene.add(gaia.mesh);
 gc.obj.add(webGroup);
-for (const l of webData.labels) {
-  webGroup.add(l.obj);
-  tr(l.obj.element, l.zh, l.en);
-}
 const local = buildLocal();
 const billboards = [];
 const lateNodes = [];
@@ -550,7 +562,7 @@ const sunPathGal = trailLine(
   ORBIT_RGB.map((c) => c * 1.4),
   ORBIT_N,
 );
-gc.obj.add(sunPathGal);
+sun.obj.add(sunPathGal);
 const sunPathAhead = (() => {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute(
@@ -559,7 +571,7 @@ const sunPathAhead = (() => {
   );
   const col = new Float32Array(ORBIT_N * 3);
   for (let k = 0; k < ORBIT_N; k++) {
-    const f = 0.45 * (1 - k / ORBIT_N) * (k % 2 === 0 ? 1 : 0);
+    const f = 0.8 * (1 - (k - (k % 2)) / ORBIT_N);
     col.set(
       ORBIT_RGB.map((c) => c * f),
       k * 3,
@@ -578,7 +590,7 @@ const sunPathAhead = (() => {
   line.frustumCulled = false;
   return line;
 })();
-gc.obj.add(sunPathAhead);
+sun.obj.add(sunPathAhead);
 const galArrow = new THREE.ArrowHelper(
   new THREE.Vector3(1, 0, 0),
   new THREE.Vector3(),
@@ -662,26 +674,36 @@ function updateTrails(jd, camDist) {
   }
   state.vGalKms = speed;
   const camGC = _tmp.copy(gc.rel).sub(camera.position).length();
-  const galOn =
-    L.trails &&
-    L.galaxy &&
-    sun.obj.visible &&
-    camSun > 0.8 * KM_KPC &&
-    camGC < 400 * KM_KPC;
-  sunPathGal.visible = sunPathAhead.visible = galArrow.visible = galOn;
+  const pathOn = L.trails && sun.obj.visible && !near && camGC < 400 * KM_KPC;
+  const galOn = pathOn && L.galaxy && camSun > 0.8 * KM_KPC;
+  sunPathGal.visible = sunPathAhead.visible = pathOn;
+  galArrow.visible = galOn;
   sunTag.visible = galOn && L.labels;
-  if (!galOn) return;
+  if (!pathOn) return;
   const tMyr = A.yearsSinceJ2000(jd) / 1e6;
+  const span = Math.min(ORBIT_MYR, (3 * camSun) / (speed * KMS_DAY * 365.25e6));
+  const s0 = A.galToRender(A.sunGalactocentricPc(tMyr));
   const back = sunPathGal.geometry.attributes.position,
     ahead = sunPathAhead.geometry.attributes.position;
   for (let k = 0; k < ORBIT_N; k++) {
     const f = k / (ORBIT_N - 1);
-    const b = A.galToRender(A.sunGalactocentricPc(tMyr - f * ORBIT_MYR));
-    back.setXYZ(k, b[0] * KM_PC, b[1] * KM_PC, b[2] * KM_PC);
-    const a = A.galToRender(A.sunGalactocentricPc(tMyr + f * ORBIT_MYR));
-    ahead.setXYZ(k, a[0] * KM_PC, a[1] * KM_PC, a[2] * KM_PC);
+    const b = A.galToRender(A.sunGalactocentricPc(tMyr - f * span));
+    back.setXYZ(
+      k,
+      (b[0] - s0[0]) * KM_PC,
+      (b[1] - s0[1]) * KM_PC,
+      (b[2] - s0[2]) * KM_PC,
+    );
+    const a = A.galToRender(A.sunGalactocentricPc(tMyr + f * span));
+    ahead.setXYZ(
+      k,
+      (a[0] - s0[0]) * KM_PC,
+      (a[1] - s0[1]) * KM_PC,
+      (a[2] - s0[2]) * KM_PC,
+    );
   }
   back.needsUpdate = ahead.needsUpdate = true;
+  if (!galOn) return;
   const len = 0.09 * camSun;
   galArrow.setDirection(_tmp2.set(v[0], v[1], v[2]).normalize());
   galArrow.setLength(len, len * 0.28, len * 0.14);
@@ -774,7 +796,8 @@ function updateProj() {
   const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
   const proj = h / (2 * Math.tan((camera.fov * DEG) / 2));
   for (const m of galaxy.mats) m.uniforms.uProj.value = proj;
-  webData.uniforms.uProj.value = projPx = proj;
+  projPx = proj;
+  if (webData) webData.uniforms.uProj.value = proj;
   local.mat.uniforms.uProj.value = proj;
   pxPerRad = innerHeight / (2 * Math.tan((camera.fov * DEG) / 2));
 }
@@ -844,7 +867,7 @@ function updateVisibility(jd) {
       m.mesh.visible =
         _tmp.copy(byId[m.id].rel).sub(camera.position).length() < camDist * 1e6;
   if (cmb) {
-    cmb.mesh.visible = camDist > KM_MPC;
+    cmb.mesh.visible = camDist > KM_MPC && state.exposure === "long";
     const rIn = camGC / (A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd));
     cmb.mat.uniforms.uAlpha.value = CMB_OUT * Math.min(1, rIn * rIn);
   }
@@ -858,7 +881,7 @@ function updateVisibility(jd) {
   lgLabel.visible = showLbl && farU && webGroup.visible;
   uniLabel.visible = showLbl && camGC > 2000 * KM_MPC && webGroup.visible;
   for (const l of epochLabels) l.visible = uniLabel.visible;
-  for (const l of webData.labels)
+  for (const l of webData ? webData.labels : [])
     l.obj.visible =
       showLbl &&
       webGroup.visible &&
@@ -866,13 +889,17 @@ function updateVisibility(jd) {
       camGC < l.dMpc * KM_MPC * 40;
   const a = A.scaleFactor(jd);
   webGroup.scale.setScalar(a);
-  if (webGroup.visible) {
+  if (webGroup.visible && webData) {
     const visR = WEB_VIS * camDist;
     webData.uniforms.uVisR.value = visR;
     webData.uniforms.uGain.value = webData.gainFor(
       visR,
-      logInterp(camDist / KM_MPC, WEB_BRIGHTNESS),
+      logInterp(
+        camDist / KM_MPC,
+        state.exposure === "long" ? WEB_BRIGHTNESS : WEB_BRIGHTNESS_EYE,
+      ),
     );
+    webData.uniforms.uEye.value = state.exposure === "long" ? 0 : 1;
     webData.proc.update(camera, webGroup, projPx, LIGHTCONE.growth(a), visR);
   }
 }
@@ -934,6 +961,14 @@ const VIEWS = {
 };
 const GAL_UP = new THREE.Vector3(0, 1, 0);
 let sunAngPrev = null;
+function setExposure(x) {
+  state.exposure = x;
+  for (const b of $("expSeg").querySelectorAll("button")) {
+    const on = b.dataset.exp === x;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  }
+}
 function setFollow(on) {
   state.follow = on;
   $("followBtn").setAttribute("aria-pressed", String(on));
@@ -1239,6 +1274,10 @@ function wireUI() {
   });
   $("playBtn").addEventListener("click", () => setPlaying(!state.playing));
   $("followBtn").addEventListener("click", () => setFollow(!state.follow));
+  $("expSeg").addEventListener("click", (e) => {
+    const x = e.target.dataset.exp;
+    if (x) setExposure(x);
+  });
   $("speed").addEventListener("input", setSpeedFromSlider);
   $("presets").addEventListener("click", (e) => {
     const sec = e.target.dataset.sec;
@@ -1321,7 +1360,7 @@ applyLayers();
 updateProj();
 addLateNodes();
 sun.obj.add(local.pts);
-const stars = await loadStars(renderer.getPixelRatio());
+const stars = await starsP;
 sun.obj.add(stars.pts);
 for (const st of stars.named) {
   const d = Math.hypot(...st.pos);
@@ -1362,8 +1401,10 @@ if (startFocus) {
 controls.target.set(0, 0, 0);
 controls.update();
 if (params.has("follow")) setFollow(true);
+if (params.get("exposure") === "long") setExposure("long");
 $("loading").classList.add("hidden");
 requestAnimationFrame((t) => {
   last = t;
   frame(t);
+  setTimeout(loadWeb, 300);
 });

@@ -85,6 +85,13 @@ const COMMON = `
     return uGain * lum * ref * ref / max(1.0, px * px) * exp(-win * win);
   }`;
 
+const EYE = `
+  uniform float uEye;
+  vec3 eye(vec3 c, float i) {
+    float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return mix(c, vec3(y), uEye * (1.0 - smoothstep(0.08, 0.5, i)));
+  }`;
+
 const REAL_VERT = `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -105,6 +112,7 @@ const REAL_VERT = `
 const REAL_FRAG = `
   #include <common>
   #include <logdepthbuf_pars_fragment>
+  ${EYE}
   varying vec3 vColor; varying float vRot; varying float vAspect; varying float vType; varying float vAlpha;
   void main() {
     #include <logdepthbuf_fragment>
@@ -120,7 +128,8 @@ const REAL_FRAG = `
       float arm = 0.55 + 0.45 * cos(2.0 * ang + 7.0 * r);
       b *= mix(1.0, arm, smoothstep(0.12, 0.7, r));
     }
-    gl_FragColor = vec4(vColor, b * vAlpha);
+    float a = b * vAlpha;
+    gl_FragColor = vec4(eye(vColor, a), a);
   }`;
 
 const PROC_VERT = `
@@ -166,12 +175,14 @@ const PROC_VERT = `
 const PROC_FRAG = `
   #include <common>
   #include <logdepthbuf_pars_fragment>
+  ${EYE}
   varying vec3 vColor; varying float vAlpha;
   void main() {
     #include <logdepthbuf_fragment>
     float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
     if (r > 1.0) discard;
-    gl_FragColor = vec4(vColor, vAlpha * exp(-r * r * 3.0) * 1.9);
+    float a = vAlpha * exp(-r * r * 3.0) * 1.9;
+    gl_FragColor = vec4(eye(vColor, a), a);
   }`;
 
 const grByType = (t) =>
@@ -403,6 +414,7 @@ export function makeCosmicWeb(makeLabel, real, webBin) {
     uProj: { value: 1 },
     uGain: { value: 1 },
     uVisR: { value: 1 },
+    uEye: { value: 1 },
   };
   const r = realGalaxies(real, uniforms);
   const proc = proceduralWeb(webBin, uniforms, r.lumDensity);

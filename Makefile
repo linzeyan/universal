@@ -8,7 +8,7 @@ SHELL := /bin/bash
 PORT  ?= 5173
 
 .DEFAULT_GOAL := help
-.PHONY: help setup run build open test lint fmt check clean
+.PHONY: help setup run build build-web open test lint fmt check clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -24,6 +24,9 @@ run: ## Start the Vite dev server
 build: ## Build the single-file offline page into dist/index.html
 	pnpm exec vite build
 
+build-web: ## Build the multi-file site for GitHub Pages into dist-web/
+	pnpm exec vite build --mode web
+
 open: build ## Build and open dist/index.html (works from file://)
 	open dist/index.html
 
@@ -38,7 +41,7 @@ lint: ## Format check
 fmt: ## Format in place
 	pnpm exec prettier --write .
 
-check: lint test build ## Everything CI gates on
+check: lint test build build-web ## Everything CI gates on
 
 clean: ## Remove build output
-	rm -rf dist
+	rm -rf dist dist-web
