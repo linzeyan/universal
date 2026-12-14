@@ -1,44 +1,108 @@
 import * as THREE from "three";
-import {
-  KM_KPC,
-  KM_MPC,
-  R_OBS_MPC,
-  TAU,
-  galToRender,
-  lbToRender,
-} from "./astro.js";
-import { glowSprite } from "./textures.js";
+import { KM_KPC, KM_MPC, TAU, galToRender, lbToRender } from "./astro.js";
 import { bvToRgb, grToBv } from "./color.js";
 
 const STRUCT = [
-  ["室女座星系團", "Virgo Cluster", 279.7, 74.5, 16.5, 0.6],
-  ["天爐座星系團", "Fornax Cluster", 236.7, -53.6, 19, 0.4],
-  ["長蛇座星系團", "Hydra Cluster", 269.6, 26.5, 50, 0.5],
-  ["半人馬座星系團", "Centaurus Cluster", 302.4, 21.6, 48, 0.7],
-  ["矩尺座星系團·巨引源", "Norma / Great Attractor", 325.3, -7.1, 65, 1],
-  ["英仙–雙魚超星系團", "Perseus–Pisces", 150.6, -13.3, 73, 0.85],
-  ["后髮座星系團", "Coma Cluster", 58.1, 88, 100, 0.85],
-  ["武仙座超星系團", "Hercules SC", 31.5, 44.5, 110, 0.7],
-  ["沙普利超星系團", "Shapley SC", 312, 30.7, 200, 1.25],
+  ["室女座星系團", "Virgo Cluster", 279.7, 74.5, 16.5],
+  ["天爐座星系團", "Fornax Cluster", 236.7, -53.6, 19],
+  ["長蛇座星系團", "Hydra Cluster", 269.6, 26.5, 50],
+  ["半人馬座星系團", "Centaurus Cluster", 302.4, 21.6, 48],
+  ["矩尺座星系團·巨引源", "Norma / Great Attractor", 325.3, -7.1, 65],
+  ["英仙–雙魚超星系團", "Perseus–Pisces", 150.6, -13.3, 73],
+  ["后髮座星系團", "Coma Cluster", 58.1, 88, 100],
+  ["武仙座超星系團", "Hercules SC", 31.5, 44.5, 110],
+  ["沙普利超星系團", "Shapley SC", 312, 30.7, 200],
 ];
 
-const VERT = `
+export const R_REAL_MPC = 300;
+const BOX_MPC = 500;
+const GRID = 256;
+const PSI_UNIT_MPC = 0.3;
+const OM = 0.315;
+const HUBBLE_MPC = 299792.458 / 67.4;
+const Z_FIRST = 14;
+const LUT_N = 64;
+const S_REF_KM = 30 * KM_KPC;
+const POINT_BUDGET = 2.5e6;
+const TILE_REC = 10;
+
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function lightcone() {
+  const E = (z) => Math.sqrt(OM * (1 + z) ** 3 + 1 - OM);
+  const growth = (a) => {
+    const e2 = OM / a ** 3 + 1 - OM;
+    const om = OM / a ** 3 / e2,
+      ol = (1 - OM) / e2;
+    return (a * 2.5 * om) / (om ** (4 / 7) - ol + (1 + om / 2) * (1 + ol / 70));
+  };
+  const g0 = growth(1);
+  const zs = [0],
+    chis = [0];
+  for (let z = 0, chi = 0; z < Z_FIRST + 2;) {
+    const dz = 0.01 * (1 + z);
+    chi += (HUBBLE_MPC * dz) / E(z + dz / 2);
+    z += dz;
+    zs.push(z);
+    chis.push(chi);
+  }
+  const chiMax = chis[chis.length - 1];
+  const step = chiMax / (LUT_N - 1);
+  const lutZ = [],
+    lutD = [];
+  for (let i = 0, j = 0; i < LUT_N; i++) {
+    const c = i * step;
+    while (j < chis.length - 2 && chis[j + 1] < c) j++;
+    const f = (c - chis[j]) / (chis[j + 1] - chis[j]);
+    const z = zs[j] + f * (zs[j + 1] - zs[j]);
+    lutZ.push(z);
+    lutD.push(growth(1 / (1 + z)) / g0);
+  }
+  const zToChi = (zq) => {
+    let j = 0;
+    while (j < zs.length - 2 && zs[j + 1] < zq) j++;
+    return (
+      chis[j] + ((zq - zs[j]) / (zs[j + 1] - zs[j])) * (chis[j + 1] - chis[j])
+    );
+  };
+  return { lutZ, lutD, step, chiMax, zToChi, growth: (a) => growth(a) / g0 };
+}
+export const LIGHTCONE = lightcone();
+
+const COMMON = `
+  uniform float uProj; uniform float uGain; uniform float uVisR;
+  float fluxAlpha(float lum, float sizeKm, float dKm) {
+    float px = sizeKm * uProj / dKm;
+    float ref = ${S_REF_KM.toExponential(6)} * uProj / dKm;
+    float win = dKm / uVisR;
+    return uGain * lum * ref * ref / max(1.0, px * px) * exp(-win * win);
+  }`;
+
+const REAL_VERT = `
   #include <common>
   #include <logdepthbuf_pars_vertex>
-  uniform float uProj;
-  attribute float aSize; attribute float aRot; attribute float aAspect; attribute float aType; attribute vec3 aColor;
+  ${COMMON}
+  attribute float aSize; attribute float aRot; attribute float aAspect; attribute float aType; attribute float aLum; attribute vec3 aColor;
   varying vec3 vColor; varying float vRot; varying float vAspect; varying float vType; varying float vAlpha;
   void main() {
     vColor = aColor; vRot = aRot; vAspect = aAspect; vType = aType;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
-    float px = aSize * uProj / max(-mv.z, 1.0);
-    vAlpha = clamp(px / 0.7, 0.6, 1.0);
-    gl_PointSize = clamp(px, 1.2, 48.0);
+    float d = max(length(mv.xyz * 1e-19) * 1e19, 1.0);
+    float px = aSize * uProj / d;
+    vAlpha = min(fluxAlpha(aLum, aSize, d), 1.0);
+    gl_PointSize = clamp(px, 1.0, 48.0);
     #include <logdepthbuf_vertex>
   }`;
 
-const FRAG = `
+const REAL_FRAG = `
   #include <common>
   #include <logdepthbuf_pars_fragment>
   varying vec3 vColor; varying float vRot; varying float vAspect; varying float vType; varying float vAlpha;
@@ -59,7 +123,56 @@ const FRAG = `
     gl_FragColor = vec4(vColor, b * vAlpha);
   }`;
 
-export const R_REAL_MPC = 300;
+const PROC_VERT = `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  ${COMMON}
+  uniform float uLutZ[${LUT_N}]; uniform float uLutD[${LUT_N}]; uniform float uLutStep;
+  uniform float uGrowth; uniform float uLod; uniform float uLumMean;
+  uniform vec3 uBlue; uniform vec3 uRed;
+  attribute vec3 aQ; attribute vec3 aPsi; attribute vec2 aMeta;
+  attribute vec3 aTile; attribute vec3 aFlip; attribute vec4 aXf;
+  varying vec3 vColor; varying float vAlpha;
+  vec3 orient(vec3 v) {
+    float k = aXf.x;
+    vec3 o = k < 0.5 ? v.xyz : k < 1.5 ? v.yzx : k < 2.5 ? v.zxy : k < 3.5 ? v.xzy : k < 4.5 ? v.yxz : v.zyx;
+    return o * aFlip;
+  }
+  void main() {
+    vec3 l = mod((aQ + 0.5) * ${(BOX_MPC / GRID).toFixed(6)} + aXf.yzw, ${BOX_MPC.toFixed(1)});
+    vec3 q = aTile + orient(l - ${(BOX_MPC / 2).toFixed(1)});
+    float u = clamp(length(q) / uLutStep, 0.0, ${LUT_N - 1.001});
+    int i = int(u);
+    float f = u - float(i);
+    float z = mix(uLutZ[i], uLutZ[i + 1], f);
+    float D = mix(uLutD[i], uLutD[i + 1], f) * uGrowth;
+    vec3 p = q + orient(aPsi) * (${PSI_UNIT_MPC} * D);
+    float r = length(p);
+    float lg = aMeta.x / 255.0 * 3.0 - 1.0;
+    float rnd = aMeta.y / 255.0;
+    float w = smoothstep(${(R_REAL_MPC / 3).toFixed(1)}, ${R_REAL_MPC.toFixed(1)}, r)
+      * (1.0 - smoothstep(6.0, ${Z_FIRST.toFixed(1)}, z));
+    float lum = uLumMean * uLod * w * exp2((rnd - 0.5) * 2.0) * 0.9;
+    vColor = mix(uBlue, uRed, smoothstep(0.0, 0.7, lg) * (1.0 - smoothstep(0.5, 3.0, z)));
+    vec4 mv = modelViewMatrix * vec4(p * ${KM_MPC.toExponential(8)}, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float d = max(length(mv.xyz * 1e-19) * 1e19, 1.0);
+    vAlpha = min(fluxAlpha(lum, ${S_REF_KM.toExponential(6)}, d), 1.0);
+    gl_PointSize = clamp(${S_REF_KM.toExponential(6)} * uProj / d, 2.0, 6.0);
+    if (vAlpha < 1e-5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    #include <logdepthbuf_vertex>
+  }`;
+
+const PROC_FRAG = `
+  #include <common>
+  #include <logdepthbuf_pars_fragment>
+  varying vec3 vColor; varying float vAlpha;
+  void main() {
+    #include <logdepthbuf_fragment>
+    float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
+    if (r > 1.0) discard;
+    gl_FragColor = vec4(vColor, vAlpha * exp(-r * r * 3.0) * 1.9);
+  }`;
 
 const grByType = (t) =>
   t <= -4
@@ -74,198 +187,246 @@ const grByType = (t) =>
             ? 0.5
             : 0.42;
 
-export function makeCosmicWeb(makeLabel, real) {
-  const R = R_OBS_MPC;
-  const g = () =>
-    Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
-  const inBall = () => {
-    let x, y, z;
-    do {
-      x = Math.random() * 2 - 1;
-      y = Math.random() * 2 - 1;
-      z = Math.random() * 2 - 1;
-    } while (x * x + y * y + z * z > 1);
-    return [x, y, z];
-  };
-  const px = [],
-    sz = [],
-    cx = [],
-    rt = [],
-    asp = [],
-    ty = [];
-  const gal = (mpc, sizeKpc, type, c, observed) => {
-    if (!observed && Math.hypot(mpc[0], mpc[1], mpc[2]) < R_REAL_MPC) return;
-    px.push(mpc[0] * KM_MPC, mpc[1] * KM_MPC, mpc[2] * KM_MPC);
-    sz.push(sizeKpc * KM_KPC);
-    ty.push(type);
-    rt.push(Math.random() * TAU);
-    asp.push(
-      type > 0.5 ? 0.35 + Math.random() * 0.6 : 0.72 + Math.random() * 0.28,
-    );
-    cx.push(c.r, c.g, c.b);
-  };
-  const grColor = (gr) =>
-    new THREE.Color().setRGB(
-      ...bvToRgb(grToBv(gr + (Math.random() - 0.5) * 0.06)),
-    );
-  const ellColor = () => grColor(0.77);
-  const spiColor = () => grColor(0.5);
-  const scatter = (c, s) => [c[0] + g() * s, c[1] + g() * s, c[2] + g() * s];
-  const nodes = [],
-    labels = [];
-  for (let i = 0; i < real.length; i += 5) {
-    const mk = real[i + 3],
-      t = real[i + 4];
+function realGalaxies(real, uniforms) {
+  const n = real.length / 5;
+  const pos = new Float32Array(n * 3),
+    size = new Float32Array(n),
+    lum = new Float32Array(n),
+    col = new Float32Array(n * 3),
+    rot = new Float32Array(n),
+    asp = new Float32Array(n),
+    type = new Float32Array(n);
+  let lumShell = 0;
+  for (let i = 0; i < n; i++) {
+    const mk = real[i * 5 + 3],
+      t = real[i * 5 + 4];
     const known = t <= 10;
     const sp = known ? t > 0 : Math.random() < 0.5;
-    gal(
-      galToRender([real[i], real[i + 1], real[i + 2]]),
-      Math.min(80, Math.max(4, 18 * Math.pow(10, -0.2 * (mk + 24)))),
-      sp ? 1 : 0,
-      grColor(known ? grByType(t) : sp ? 0.55 : 0.75),
-      true,
-    );
-  }
-  for (const st of STRUCT) {
-    const c = lbToRender(st[2], st[3], st[4]),
-      rich = st[5];
-    nodes.push({ c: c, rich: rich });
-    const cnt = 60 + ((rich * 280) | 0),
-      sg = 1.2 + rich * 2.5;
-    for (let k = 0; k < cnt; k++) {
-      const sp = Math.random() < 0.35;
-      gal(
-        scatter(c, sg),
-        20 + Math.random() * 40,
-        sp ? 1 : 0,
-        sp ? spiColor() : ellColor(),
-      );
-    }
-    gal(c, 150 + rich * 150, 0, ellColor());
-    const lab = makeLabel(st[0], "gx");
-    lab.position.set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC);
-    labels.push({ obj: lab, zh: st[0], en: st[1], dMpc: st[4] });
-  }
-  for (let i = 0; i < 400; i++) {
-    const u = inBall(),
-      len = Math.hypot(u[0], u[1], u[2]) || 1;
-    const r = R_REAL_MPC + Math.pow(Math.random(), 1 / 3) * (R - R_REAL_MPC);
-    const c = [(u[0] / len) * r, (u[1] / len) * r, (u[2] / len) * r],
-      rich = 0.3 + Math.random() * 0.7;
-    nodes.push({ c: c, rich: rich });
-    const cnt = 20 + ((rich * 80) | 0),
-      sg = 1.2 + rich * 2.5;
-    for (let k = 0; k < cnt; k++) {
-      const sp = Math.random() < 0.45;
-      gal(
-        scatter(c, sg),
-        20 + Math.random() * 30,
-        sp ? 1 : 0,
-        sp ? spiColor() : ellColor(),
-      );
-    }
-  }
-  const MAX_LINK = 900;
-  for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i].c;
-    const ord = nodes
-      .map((m, j) => [
-        j,
-        (m.c[0] - a[0]) ** 2 + (m.c[1] - a[1]) ** 2 + (m.c[2] - a[2]) ** 2,
-      ])
-      .filter((o) => o[0] !== i)
-      .sort((p, q) => p[1] - q[1]);
-    for (let q = 0; q < 3 && q < ord.length; q++) {
-      const j = ord[q][0];
-      if (j < i || ord[q][1] > MAX_LINK * MAX_LINK) continue;
-      const b = nodes[j].c,
-        cnt = 40 + ((Math.random() * 60) | 0);
-      for (let k = 0; k < cnt; k++) {
-        const t = Math.random();
-        const sp = Math.random() < 0.78;
-        gal(
-          scatter(
-            [
-              a[0] + (b[0] - a[0]) * t,
-              a[1] + (b[1] - a[1]) * t,
-              a[2] + (b[2] - a[2]) * t,
-            ],
-            3,
-          ),
-          15 + Math.random() * 20,
-          sp ? 1 : 0,
-          (sp ? spiColor() : ellColor()).multiplyScalar(
-            1 - Math.random() * 0.4,
-          ),
-        );
-      }
-    }
-  }
-  const voids = [
-    [lbToRender(60, -15, 25), 20],
-    [lbToRender(79.7, 59.9, 200), 50],
-  ];
-  const inVoid = (p) =>
-    voids.some(
-      (v) =>
-        (p[0] - v[0][0]) ** 2 + (p[1] - v[0][1]) ** 2 + (p[2] - v[0][2]) ** 2 <
-        v[1] * v[1],
-    );
-  for (let k = 0; k < 6000; k++) {
-    const u = inBall();
-    const p = [u[0] * R, u[1] * R, u[2] * R];
-    if (inVoid(p)) continue;
-    const sp = Math.random() < 0.7;
-    gal(
-      p,
-      15 + Math.random() * 20,
-      sp ? 1 : 0,
-      (sp ? spiColor() : ellColor()).multiplyScalar(0.6 - Math.random() * 0.3),
-    );
+    const p = galToRender([real[i * 5], real[i * 5 + 1], real[i * 5 + 2]]);
+    pos.set([p[0] * KM_MPC, p[1] * KM_MPC, p[2] * KM_MPC], i * 3);
+    const L = Math.pow(10, -0.4 * (mk + 24));
+    const d = Math.hypot(p[0], p[1], p[2]);
+    if (d > 30 && d < 120) lumShell += L;
+    lum[i] = L;
+    size[i] = Math.min(80, Math.max(4, 18 * Math.sqrt(L))) * KM_KPC;
+    const gr =
+      (known ? grByType(t) : sp ? 0.55 : 0.75) + (Math.random() - 0.5) * 0.06;
+    col.set(bvToRgb(grToBv(gr)), i * 3);
+    rot[i] = Math.random() * TAU;
+    asp[i] = sp ? 0.35 + Math.random() * 0.6 : 0.72 + Math.random() * 0.28;
+    type[i] = sp ? 1 : 0;
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute(
-    "position",
-    new THREE.BufferAttribute(new Float32Array(px), 3),
-  );
-  geo.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(sz), 1));
-  geo.setAttribute(
-    "aColor",
-    new THREE.BufferAttribute(new Float32Array(cx), 3),
-  );
-  geo.setAttribute("aRot", new THREE.BufferAttribute(new Float32Array(rt), 1));
-  geo.setAttribute(
-    "aAspect",
-    new THREE.BufferAttribute(new Float32Array(asp), 1),
-  );
-  geo.setAttribute("aType", new THREE.BufferAttribute(new Float32Array(ty), 1));
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  geo.setAttribute("aLum", new THREE.BufferAttribute(lum, 1));
+  geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+  geo.setAttribute("aRot", new THREE.BufferAttribute(rot, 1));
+  geo.setAttribute("aAspect", new THREE.BufferAttribute(asp, 1));
+  geo.setAttribute("aType", new THREE.BufferAttribute(type, 1));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uProj: { value: 1 } },
-    vertexShader: VERT,
-    fragmentShader: FRAG,
+    uniforms: uniforms,
+    vertexShader: REAL_VERT,
+    fragmentShader: REAL_FRAG,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
-  const glows = new THREE.Group();
-  for (const n of nodes) {
-    if (n.rich < 0.55) continue;
-    const glow = glowSprite(
-      new THREE.Color().setRGB(...bvToRgb(grToBv(0.77))),
-      (2 + n.rich * 5) * KM_MPC,
-    );
-    glow.position.set(n.c[0] * KM_MPC, n.c[1] * KM_MPC, n.c[2] * KM_MPC);
-    glows.add(glow);
+  const shellVol = (4 / 3) * Math.PI * (120 ** 3 - 30 ** 3);
+  return { pts: pts, mat: mat, lumDensity: (lumShell / shellVol) * 1.5 };
+}
+
+function proceduralWeb(webBin, uniforms, lumDensity) {
+  const rec = new Uint8Array(webBin);
+  const n = rec.length / 8;
+  const q = new Uint8Array(n * 3),
+    psi = new Int8Array(n * 3),
+    meta = new Uint8Array(n * 2);
+  const s8 = new Int8Array(webBin);
+  for (let i = 0; i < n; i++) {
+    q[i * 3] = rec[i * 8];
+    q[i * 3 + 1] = rec[i * 8 + 1];
+    q[i * 3 + 2] = rec[i * 8 + 2];
+    psi[i * 3] = s8[i * 8 + 3];
+    psi[i * 3 + 1] = s8[i * 8 + 4];
+    psi[i * 3 + 2] = s8[i * 8 + 5];
+    meta[i * 2] = rec[i * 8 + 6];
+    meta[i * 2 + 1] = rec[i * 8 + 7];
   }
-  const vlab = (zh, en, l, b, d) => {
-    const c = lbToRender(l, b, d);
-    const lab = makeLabel(zh, "gx");
-    lab.position.set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC);
-    labels.push({ obj: lab, zh: zh, en: en, dMpc: d });
+  const aQ = new THREE.BufferAttribute(q, 3);
+  const aPsi = new THREE.BufferAttribute(psi, 3);
+  const aMeta = new THREE.BufferAttribute(meta, 2);
+  const lc = LIGHTCONE;
+  const reach = lc.zToChi(Z_FIRST) + BOX_MPC;
+  const tiles = [];
+  const kMax = Math.ceil(reach / BOX_MPC);
+  for (let i = -kMax; i < kMax; i++)
+    for (let j = -kMax; j < kMax; j++)
+      for (let k = -kMax; k < kMax; k++) {
+        const c = [
+          (i + 0.5) * BOX_MPC,
+          (j + 0.5) * BOX_MPC,
+          (k + 0.5) * BOX_MPC,
+        ];
+        if (Math.hypot(c[0], c[1], c[2]) - 0.87 * BOX_MPC > reach) continue;
+        const rnd = mulberry32(
+          (i * 73856093) ^ (j * 19349663) ^ (k * 83492791),
+        );
+        const flip = () => (rnd() < 0.5 ? -1 : 1);
+        tiles.push([
+          ...c,
+          flip(),
+          flip(),
+          flip(),
+          Math.floor(rnd() * 6),
+          rnd() * BOX_MPC,
+          rnd() * BOX_MPC,
+          rnd() * BOX_MPC,
+        ]);
+      }
+  const levels = [];
+  const group = new THREE.Group();
+  const lumMean = lumDensity / (n / BOX_MPC ** 3);
+  for (let k = 0; n >> k >= 16; k++) {
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute("aQ", aQ);
+    geo.setAttribute("aPsi", aPsi);
+    geo.setAttribute("aMeta", aMeta);
+    geo.setAttribute("position", aQ);
+    const tileAttr = new THREE.InstancedInterleavedBuffer(
+      new Float32Array(tiles.length * TILE_REC),
+      TILE_REC,
+    );
+    tileAttr.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute(
+      "aTile",
+      new THREE.InterleavedBufferAttribute(tileAttr, 3, 0),
+    );
+    geo.setAttribute(
+      "aFlip",
+      new THREE.InterleavedBufferAttribute(tileAttr, 3, 3),
+    );
+    geo.setAttribute(
+      "aXf",
+      new THREE.InterleavedBufferAttribute(tileAttr, 4, 6),
+    );
+    geo.setDrawRange(0, n >> k);
+    geo.instanceCount = 0;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        ...uniforms,
+        uLutZ: { value: lc.lutZ },
+        uLutD: { value: lc.lutD },
+        uLutStep: { value: lc.step },
+        uGrowth: { value: 1 },
+        uLod: { value: 2 ** k },
+        uLumMean: { value: lumMean },
+        uBlue: { value: new THREE.Color().setRGB(...bvToRgb(grToBv(0.4))) },
+        uRed: { value: new THREE.Color().setRGB(...bvToRgb(grToBv(0.77))) },
+      },
+      vertexShader: PROC_VERT,
+      fragmentShader: PROC_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    pts.visible = false;
+    group.add(pts);
+    levels.push({ geo: geo, attr: tileAttr, mat: mat, pts: pts, count: 0 });
+  }
+  const frustum = new THREE.Frustum();
+  const m = new THREE.Matrix4();
+  const sphere = new THREE.Sphere();
+  const camW = new THREE.Vector3();
+  const s2 = new Float64Array(tiles.length);
+  const R_TILE = 0.87 * BOX_MPC + 40;
+  function update(camera, root, uProj, growth, visR) {
+    root.updateWorldMatrix(true, false);
+    m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(m);
+    const e = root.matrixWorld.elements;
+    const sc = Math.hypot(e[0], e[1], e[2]);
+    camW.setFromMatrixPosition(camera.matrixWorld);
+    let total = 0;
+    for (let t = 0; t < tiles.length; t++) {
+      const c = tiles[t];
+      sphere.center
+        .set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC)
+        .applyMatrix4(root.matrixWorld);
+      sphere.radius = R_TILE * KM_MPC * sc;
+      if (!frustum.intersectsSphere(sphere)) {
+        s2[t] = -1;
+        continue;
+      }
+      const d = Math.max(sphere.center.distanceTo(camW), sphere.radius * 0.5);
+      if (d - sphere.radius > 2.5 * visR) {
+        s2[t] = -1;
+        continue;
+      }
+      const s = (BOX_MPC * KM_MPC * sc * uProj) / d;
+      s2[t] = s * s;
+      total += Math.min(n, s * s);
+    }
+    const alpha = Math.min(1, POINT_BUDGET / Math.max(total, 1));
+    for (const L of levels) L.count = 0;
+    for (let t = 0; t < tiles.length; t++) {
+      if (s2[t] < 0) continue;
+      const want = alpha * Math.min(n, s2[t]);
+      const k = Math.min(
+        levels.length - 1,
+        Math.max(0, Math.round(Math.log2(n / want))),
+      );
+      const L = levels[k];
+      L.attr.array.set(tiles[t], L.count * TILE_REC);
+      L.count++;
+    }
+    for (const L of levels) {
+      L.geo.instanceCount = L.count;
+      L.pts.visible = L.count > 0;
+      L.mat.uniforms.uGrowth.value = growth;
+      if (L.count) {
+        L.attr.clearUpdateRanges();
+        L.attr.addUpdateRange(0, L.count * TILE_REC);
+        L.attr.needsUpdate = true;
+      }
+    }
+  }
+  return { group: group, update: update, tiles: tiles.length };
+}
+
+export function makeCosmicWeb(makeLabel, real, webBin) {
+  const uniforms = {
+    uProj: { value: 1 },
+    uGain: { value: 1 },
+    uVisR: { value: 1 },
   };
-  vlab("本空洞", "Local Void", 60, -15, 25);
-  vlab("牧夫座空洞", "Boötes Void", 79.7, 59.9, 200);
-  return { points: pts, mat: mat, glows: glows, labels: labels };
+  const r = realGalaxies(real, uniforms);
+  const proc = proceduralWeb(webBin, uniforms, r.lumDensity);
+  const labels = [];
+  const lab = (zh, en, c, dMpc) => {
+    const o = makeLabel(zh, "gx");
+    o.position.set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC);
+    labels.push({ obj: o, zh: zh, en: en, dMpc: dMpc });
+  };
+  for (const st of STRUCT)
+    lab(st[0], st[1], lbToRender(st[2], st[3], st[4]), st[4]);
+  lab("本空洞", "Local Void", lbToRender(60, -15, 25), 25);
+  lab("牧夫座空洞", "Boötes Void", lbToRender(79.7, 59.9, 200), 200);
+  const reach = 1.4 * LIGHTCONE.zToChi(Z_FIRST);
+  const gainFor = (visRkm, b) =>
+    b /
+    (r.lumDensity *
+      (S_REF_KM / KM_MPC) ** 2 *
+      Math.min((0.886 * visRkm) / KM_MPC, reach));
+  return {
+    points: r.pts,
+    proc: proc,
+    uniforms: uniforms,
+    labels: labels,
+    gainFor: gainFor,
+  };
 }

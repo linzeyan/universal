@@ -29,18 +29,37 @@ import {
 import { I18N } from "./i18n.js";
 import { planetTexture, glowSprite, softDiscTexture } from "./textures.js";
 import { buildGalaxyDisk } from "./galaxy.js";
-import { makeCosmicWeb, R_REAL_MPC } from "./web.js";
+import { makeCosmicWeb, R_REAL_MPC, LIGHTCONE } from "./web.js";
 import galaxiesUrl from "./data/galaxies.bin?url";
+import webUrl from "./data/web.bin?url";
 import { gaiaSky, cmbSphere } from "./sky.js";
 import { loadStars } from "./stars.js";
 import { bodyFacts } from "./facts.js";
-import { bvToRgb, SUN_RGB } from "./color.js";
+import { SUN_RGB } from "./color.js";
 const linColor = (rgb) => new THREE.Color().setRGB(...rgb);
 import { buildLocal } from "./local.js";
 
 const FAR = 1e25;
 const LABEL_PX = 36;
 const SGR_A_RADIUS_KM = 1.2e7;
+const WEB_VIS = 1.5;
+const WEB_BRIGHTNESS = [
+  [60, 0.4],
+  [300, 0.19],
+  [2000, 0.018],
+  [25000, 0.06],
+];
+const CMB_OUT = 0.05;
+function logInterp(x, table) {
+  if (x <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [x1, y1] = table[i];
+    if (x > x1) continue;
+    const [x0, y0] = table[i - 1];
+    return y0 + ((y1 - y0) * Math.log(x / x0)) / Math.log(x1 / x0);
+  }
+  return table[table.length - 1][1];
+}
 
 const appEl = document.getElementById("app");
 const renderer = new THREE.WebGLRenderer({
@@ -90,6 +109,7 @@ const state = {
   playing: true,
   speed: 2629800,
   view: "solar",
+  follow: false,
   lang: "zh",
   layers: {
     orbits: true,
@@ -183,9 +203,6 @@ const galaxy = buildGalaxyDisk();
 const galaxyGroup = new THREE.Group();
 galaxyGroup.add(galaxy.group);
 gc.obj.add(galaxyGroup);
-const bulgeGlow = glowSprite(linColor(bvToRgb(1.1)), 3.5 * KM_KPC);
-bulgeGlow.material.opacity = 0.5;
-galaxyGroup.add(bulgeGlow);
 const armLabels = galaxy.armLabels.map((a) => {
   const l = makeLabel("", "gx arm");
   tr(l.element, a.zh, a.en);
@@ -216,8 +233,9 @@ const webGroup = new THREE.Group();
 const webData = makeCosmicWeb(
   makeLabel,
   new Float32Array(await (await fetch(galaxiesUrl)).arrayBuffer()),
+  await (await fetch(webUrl)).arrayBuffer(),
 );
-webGroup.add(webData.points, webData.glows);
+webGroup.add(webData.points, webData.proc.group);
 const webBoundary = new THREE.Mesh(
   new THREE.SphereGeometry(A.R_OBS_MPC * KM_MPC, 48, 24),
   new THREE.MeshBasicMaterial({
@@ -272,6 +290,27 @@ tr(
   "可觀測宇宙 · 直徑約 930 億光年",
   "Observable universe · ~93 Gly across",
 );
+const epochDir = new THREE.Vector3(0.97, -0.1, -0.18).normalize();
+const epochLabels = [
+  [LIGHTCONE.zToChi(14), -0.1, "最早的星系（z≈14）", "First galaxies (z≈14)"],
+  [12200, 0.02, "黑暗時代：還沒有星系", "Dark Ages: no galaxies yet"],
+  [
+    A.R_OBS_MPC,
+    0.14,
+    "宇宙微波背景（z≈1100）",
+    "Cosmic microwave background (z≈1100)",
+  ],
+].map(([mpc, tilt, zh, en]) => {
+  const l = makeLabel("", "gx epoch");
+  l.center.set(0, 0.5);
+  l.position
+    .copy(epochDir)
+    .applyAxisAngle(new THREE.Vector3(0, 0, 1), tilt)
+    .multiplyScalar(mpc * KM_MPC);
+  webGroup.add(l);
+  tr(l.element, zh, en);
+  return l;
+});
 
 const sun = addNode("sun", gc, {
   zh: SUN.zh,
@@ -494,8 +533,59 @@ for (const n of trailNodes) {
   n.trail = trailLine(c, TRAIL_N);
   scene.add(n.trail);
 }
-const sunPathGal = trailLine(SUN_RGB, 800);
+const ORBIT_RGB = [1.0, 0.72, 0.32];
+const ORBIT_N = 720;
+const ORBIT_MYR = TAU / A.OMEGA_G;
+const SUN_AGE_MYR = 4570;
+const sunPathGal = trailLine(
+  ORBIT_RGB.map((c) => c * 1.4),
+  ORBIT_N,
+);
 gc.obj.add(sunPathGal);
+const sunPathAhead = (() => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(ORBIT_N * 3), 3),
+  );
+  const col = new Float32Array(ORBIT_N * 3);
+  for (let k = 0; k < ORBIT_N; k++) {
+    const f = 0.45 * (1 - k / ORBIT_N) * (k % 2 === 0 ? 1 : 0);
+    col.set(
+      ORBIT_RGB.map((c) => c * f),
+      k * 3,
+    );
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const line = new THREE.LineSegments(
+    geo,
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  line.frustumCulled = false;
+  return line;
+})();
+gc.obj.add(sunPathAhead);
+const galArrow = new THREE.ArrowHelper(
+  new THREE.Vector3(1, 0, 0),
+  new THREE.Vector3(),
+  1,
+  new THREE.Color().setRGB(...ORBIT_RGB),
+);
+sun.obj.add(galArrow);
+const sunTag = (() => {
+  const div = document.createElement("div");
+  div.className = "sun-tag";
+  div.innerHTML =
+    '<span class="ring" aria-hidden="true"></span><span class="laps"></span>';
+  return new CSS2DObject(div);
+})();
+sun.obj.add(sunTag);
+const sunLaps = sunTag.element.querySelector(".laps");
 const velArrow = new THREE.ArrowHelper(
   new THREE.Vector3(1, 0, 0),
   new THREE.Vector3(),
@@ -563,19 +653,33 @@ function updateTrails(jd, camDist) {
   }
   state.vGalKms = speed;
   const camGC = _tmp.copy(gc.rel).sub(camera.position).length();
-  sunPathGal.visible =
-    L.trails && L.galaxy && camGC > 0.8 * KM_KPC && camGC < 400 * KM_KPC;
-  if (sunPathGal.visible) {
-    const pos = sunPathGal.geometry.attributes.position,
-      span = 250 * 365.25e6;
-    for (let k = 0; k < 800; k++) {
-      const s = A.galToRender(
-        A.sunGalactocentricPc(A.yearsSinceJ2000(jd - (k * span) / 799) / 1e6),
-      );
-      pos.setXYZ(k, s[0] * KM_PC, s[1] * KM_PC, s[2] * KM_PC);
-    }
-    pos.needsUpdate = true;
+  const galOn =
+    L.trails &&
+    L.galaxy &&
+    sun.obj.visible &&
+    camSun > 0.8 * KM_KPC &&
+    camGC < 400 * KM_KPC;
+  sunPathGal.visible = sunPathAhead.visible = galArrow.visible = galOn;
+  sunTag.visible = galOn && L.labels;
+  if (!galOn) return;
+  const tMyr = A.yearsSinceJ2000(jd) / 1e6;
+  const back = sunPathGal.geometry.attributes.position,
+    ahead = sunPathAhead.geometry.attributes.position;
+  for (let k = 0; k < ORBIT_N; k++) {
+    const f = k / (ORBIT_N - 1);
+    const b = A.galToRender(A.sunGalactocentricPc(tMyr - f * ORBIT_MYR));
+    back.setXYZ(k, b[0] * KM_PC, b[1] * KM_PC, b[2] * KM_PC);
+    const a = A.galToRender(A.sunGalactocentricPc(tMyr + f * ORBIT_MYR));
+    ahead.setXYZ(k, a[0] * KM_PC, a[1] * KM_PC, a[2] * KM_PC);
   }
+  back.needsUpdate = ahead.needsUpdate = true;
+  const len = 0.09 * camSun;
+  galArrow.setDirection(_tmp2.set(v[0], v[1], v[2]).normalize());
+  galArrow.setLength(len, len * 0.28, len * 0.14);
+  setText(
+    sunLaps,
+    I18N[state.lang].sunLaps((SUN_AGE_MYR + tMyr) / ORBIT_MYR, ORBIT_MYR),
+  );
 }
 
 const beltGroup = new THREE.Group();
@@ -656,11 +760,12 @@ const _tmp = new THREE.Vector3();
 const _tmp2 = new THREE.Vector3();
 const _tmp3 = new THREE.Vector3();
 let pxPerRad = 1;
+let projPx = 1;
 function updateProj() {
   const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
   const proj = h / (2 * Math.tan((camera.fov * DEG) / 2));
   for (const m of galaxy.mats) m.uniforms.uProj.value = proj;
-  webData.mat.uniforms.uProj.value = proj;
+  webData.uniforms.uProj.value = projPx = proj;
   local.mat.uniforms.uProj.value = proj;
   pxPerRad = innerHeight / (2 * Math.tan((camera.fov * DEG) / 2));
 }
@@ -674,8 +779,7 @@ function updateVisibility(jd) {
   const uAge = A.universeAgeGyr(jd);
   const ssOn = uAge >= 9.2,
     mwOn = uAge >= 0.4,
-    webOn = uAge >= 0.3,
-    clusOn = uAge >= 1.5;
+    webOn = uAge >= 0.3;
   const L = state.layers;
   const showLbl = L.labels;
   const camGC = _tmp2.copy(gc.rel).sub(camera.position).length();
@@ -732,13 +836,9 @@ function updateVisibility(jd) {
         _tmp.copy(byId[m.id].rel).sub(camera.position).length() < camDist * 1e6;
   if (cmb) {
     cmb.mesh.visible = camDist > KM_MPC;
-    const outside = camGC > A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd);
-    cmb.mesh.material.side = outside ? THREE.FrontSide : THREE.BackSide;
-    cmb.mat.uniforms.uAlpha.value = outside
-      ? 0.55
-      : 0.5 * (camGC / (A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd))) ** 2;
+    const rIn = camGC / (A.R_OBS_MPC * KM_MPC * A.scaleFactor(jd));
+    cmb.mat.uniforms.uAlpha.value = CMB_OUT * Math.min(1, rIn * rIn);
   }
-  bulgeGlow.material.opacity = 0.1 + 0.4 * inside;
   const armsOn = showLbl && camGC > 18 * KM_KPC && camGC < 400 * KM_KPC;
   for (const a of armLabels) a.obj.visible = armsOn;
   const lgOn = L.cosmos && camGC > 80 * KM_KPC && camGC < 60 * KM_MPC;
@@ -746,16 +846,26 @@ function updateVisibility(jd) {
   motionLabel.visible = lgOn && showLbl;
   const farU = camGC > 1.5 * KM_MPC;
   webGroup.visible = L.web && webOn && farU;
-  webData.glows.visible = clusOn;
   lgLabel.visible = showLbl && farU && webGroup.visible;
   uniLabel.visible = showLbl && camGC > 2000 * KM_MPC && webGroup.visible;
+  for (const l of epochLabels) l.visible = uniLabel.visible;
   for (const l of webData.labels)
     l.obj.visible =
       showLbl &&
       webGroup.visible &&
       camGC > 8 * KM_MPC &&
       camGC < l.dMpc * KM_MPC * 40;
-  webGroup.scale.setScalar(A.scaleFactor(jd));
+  const a = A.scaleFactor(jd);
+  webGroup.scale.setScalar(a);
+  if (webGroup.visible) {
+    const visR = WEB_VIS * camDist;
+    webData.uniforms.uVisR.value = visR;
+    webData.uniforms.uGain.value = webData.gainFor(
+      visR,
+      logInterp(camDist / KM_MPC, WEB_BRIGHTNESS),
+    );
+    webData.proc.update(camera, webGroup, projPx, LIGHTCONE.growth(a), visR);
+  }
 }
 
 let tween = null;
@@ -803,7 +913,7 @@ const VIEWS = {
   galaxy: () => [
     gc,
     new THREE.Vector3(0.25, 0.75, 0.6),
-    45 * KM_KPC,
+    36 * KM_KPC,
     1e7 * 31557600,
   ],
   universe: () => [
@@ -813,7 +923,35 @@ const VIEWS = {
     1e8 * 31557600,
   ],
 };
+const GAL_UP = new THREE.Vector3(0, 1, 0);
+let sunAngPrev = null;
+function setFollow(on) {
+  state.follow = on;
+  $("followBtn").setAttribute("aria-pressed", String(on));
+  if (!on) return;
+  const out = v3(sun.local).setY(0).normalize();
+  flyTo(
+    sun,
+    out.multiplyScalar(0.75).add(GAL_UP.clone().multiplyScalar(0.55)),
+    4.5 * KM_KPC,
+  );
+  state.speed = 1e7 * 31557600;
+  $("speed").value = speedToSlider(state.speed);
+  $("speedRead").textContent = fmtSpeed(state.speed);
+  setPlaying(true);
+}
+function followSun() {
+  const ang = Math.atan2(-sun.local[2], sun.local[0]);
+  if (state.follow && focus !== sun) setFollow(false);
+  if (state.follow && !tween && sunAngPrev !== null) {
+    let d = ang - sunAngPrev;
+    d -= TAU * Math.round(d / TAU);
+    camera.position.applyAxisAngle(GAL_UP, d);
+  }
+  sunAngPrev = ang;
+}
 function setView(v) {
+  if (state.follow) setFollow(false);
   state.view = v;
   const [n, dir, dist, speed] = VIEWS[v]();
   state.speed = speed;
@@ -882,6 +1020,7 @@ function frame(now) {
   if (state.playing && !scrubbing) state.simJD += (state.speed * dt) / 86400;
   updateLocals(state.simJD);
   updateRel();
+  followSun();
   if (tween) {
     tween.t += dt / tween.dur;
     const k = ease(Math.min(1, tween.t));
@@ -911,6 +1050,7 @@ function frame(now) {
   gaia.mat.uniforms.uUnscale.value = camDist;
   updateVisibility(state.simJD);
   updateTrails(state.simJD, camDist);
+  if (galaxyGroup.visible) galaxy.setCamera(camera);
   composer.render();
   labelR.render(scene, camera);
   if (!scrubbing)
@@ -1089,6 +1229,7 @@ function wireUI() {
     if (v) setView(v);
   });
   $("playBtn").addEventListener("click", () => setPlaying(!state.playing));
+  $("followBtn").addEventListener("click", () => setFollow(!state.follow));
   $("speed").addEventListener("input", setSpeedFromSlider);
   $("presets").addEventListener("click", (e) => {
     const sec = e.target.dataset.sec;
@@ -1211,6 +1352,7 @@ if (startFocus) {
 }
 controls.target.set(0, 0, 0);
 controls.update();
+if (params.has("follow")) setFollow(true);
 $("loading").classList.add("hidden");
 requestAnimationFrame((t) => {
   last = t;
