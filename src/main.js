@@ -32,10 +32,19 @@ import { buildGalaxyDisk } from "./galaxy.js";
 import { makeCosmicWeb, R_REAL_MPC, LIGHTCONE } from "./web.js";
 import galaxiesUrl from "./data/galaxies.bin?url";
 import webUrl from "./data/web.bin?url";
+import iconUrl from "./icon.svg?url";
+import touchIconUrl from "./icon-180.png?url";
 import { gaiaSky, cmbSphere } from "./sky.js";
 import { loadStars } from "./stars.js";
 import { bodyFacts } from "./facts.js";
 import { SUN_RGB } from "./color.js";
+for (const [rel, href] of [
+  ["icon", iconUrl],
+  ["apple-touch-icon", touchIconUrl],
+])
+  document.head.append(
+    Object.assign(document.createElement("link"), { rel, href }),
+  );
 const linColor = (rgb) => new THREE.Color().setRGB(...rgb);
 import { buildLocal } from "./local.js";
 
