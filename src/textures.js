@@ -1,10 +1,7 @@
 import * as THREE from "three";
 import { TAU } from "./astro.js";
 
-export function planetTexture(
-  colorHex,
-  { bands: bands = false, caps: caps = false } = {},
-) {
+export function planetTexture(colorHex) {
   const w = 512,
     h = 256;
   const cv = document.createElement("canvas");
@@ -14,40 +11,12 @@ export function planetTexture(
   const base = new THREE.Color(colorHex);
   g.fillStyle = "#" + base.getHexString();
   g.fillRect(0, 0, w, h);
-  if (bands) {
-    let y = 0;
-    while (y < h) {
-      const bh = 6 + Math.random() * 18;
-      const c = base
-        .clone()
-        .offsetHSL(
-          0,
-          (Math.random() - 0.5) * 0.05,
-          (Math.random() - 0.5) * 0.22,
-        );
-      g.fillStyle = "#" + c.getHexString();
-      g.fillRect(0, y, w, bh);
-      y += bh;
-    }
-  } else {
-    for (let i = 0; i < 1400; i++) {
-      const c = base.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.28);
-      g.fillStyle = "#" + c.getHexString();
-      g.beginPath();
-      g.arc(
-        Math.random() * w,
-        Math.random() * h,
-        1 + Math.random() * 5,
-        0,
-        TAU,
-      );
-      g.fill();
-    }
-  }
-  if (caps) {
-    g.fillStyle = "rgba(255,255,255,0.85)";
-    g.fillRect(0, 0, w, 10 + Math.random() * 8);
-    g.fillRect(0, h - 18, w, 18);
+  for (let i = 0; i < 1400; i++) {
+    const c = base.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.28);
+    g.fillStyle = "#" + c.getHexString();
+    g.beginPath();
+    g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 5, 0, TAU);
+    g.fill();
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;

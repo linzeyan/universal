@@ -78,7 +78,7 @@ function logInterp(x, table) {
 
 const appEl = document.getElementById("app");
 const renderer = new THREE.WebGLRenderer({
-  antialias: true,
+  depth: false,
   logarithmicDepthBuffer: true,
 });
 renderer.setSize(innerWidth, innerHeight);
@@ -260,6 +260,7 @@ async function loadWeb() {
     tr(l.obj.element, l.zh, l.en);
     l.obj.element.textContent = l[state.lang];
   }
+  wake();
 }
 const webBoundary = new THREE.Mesh(
   new THREE.SphereGeometry(A.R_OBS_MPC * KM_MPC, 48, 24),
@@ -408,10 +409,7 @@ for (const p of PLANETS) {
     sig: p.a * KM_AU,
     marker: p.color,
     solar: true,
-    map: planetTexture(p.color, {
-      bands: p.radiusKm > 2e4,
-      caps: p.en === "Earth" || p.en === "Mars",
-    }),
+    map: null,
   });
   if (p.rings) n.pole.add(saturnRings());
   n.orbit = orbitLine(A.orbitEclPoints(p), p.color, 0.4, KM_AU);
@@ -431,7 +429,7 @@ for (const d of DWARFS) {
     marker: d.color,
     markerSize: 5,
     solar: true,
-    map: planetTexture(d.color, {}),
+    map: planetTexture(d.color),
   });
   n.orbit = orbitLine(A.orbitEclPoints(d), 0x6b7a99, 0.3, KM_AU);
   n.orbit.userData.a = d.a * KM_AU;
@@ -669,8 +667,10 @@ function updateTrails(jd, camDist) {
     velArrow.setDirection(_tmp2.set(v[0], v[1], v[2]).normalize());
     velArrow.setLength(len, len * 0.08, len * 0.04);
     velLabel.position.copy(_tmp2).multiplyScalar(len * 1.08);
-    velLabel.element.textContent =
-      Math.round(speed) + " km/s · " + I18N[state.lang].velGal;
+    setText(
+      velLabel.element,
+      Math.round(speed) + " km/s · " + I18N[state.lang].velGal,
+    );
   }
   state.vGalKms = speed;
   const camGC = _tmp.copy(gc.rel).sub(camera.position).length();
@@ -843,14 +843,15 @@ function updateVisibility(jd) {
     }
   }
   const sunFar = apparentPx(200 * KM_AU, sun) < 60;
-  sun.label.element.textContent = sunFar
-    ? I18N[state.lang].solarSystem
-    : I18N[state.lang].sun;
+  setText(
+    sun.label.element,
+    sunFar ? I18N[state.lang].solarSystem : I18N[state.lang].sun,
+  );
   sunMesh.visible = apparentPx(SUN.radiusKm, sun) > 1.5;
   beltGroup.visible = L.belt && ssOn && apparentPx(3 * KM_AU, sun) > 30;
-  galaxyGroup.visible = mwOn && L.galaxy;
   const camSun = _tmp2.copy(sun.rel).sub(camera.position).length();
   const inside = THREE.MathUtils.smoothstep(camSun, 0.2 * KM_KPC, 2 * KM_KPC);
+  galaxyGroup.visible = mwOn && L.galaxy && (inside > 0 || !warm);
   for (const m of galaxy.mats) m.uniforms.uAlpha.value = inside;
   const yrs = Math.abs(A.yearsSinceJ2000(jd));
   const nowness = 1 - THREE.MathUtils.smoothstep(yrs, 1e6, 5e6);
@@ -1058,9 +1059,26 @@ function fmtDist(km) {
 
 let scrubbing = false;
 let last = performance.now();
+let awakeUntil = 0;
+let warm = false;
+const wake = () => (awakeUntil = performance.now() + 500);
+for (const type of [
+  "click",
+  "input",
+  "change",
+  "keydown",
+  "resize",
+  "visibilitychange",
+  "webglcontextrestored",
+])
+  addEventListener(type, wake, true);
+controls.addEventListener("change", wake);
+THREE.DefaultLoadingManager.onProgress = wake;
 function frame(now) {
+  requestAnimationFrame(frame);
   const dt = Math.min(Math.max((now - last) / 1e3, 0), 0.1);
   last = now;
+  if (!state.playing && !tween && now > awakeUntil) return;
   if (state.playing && !scrubbing) state.simJD += (state.speed * dt) / 86400;
   updateLocals(state.simJD);
   updateRel();
@@ -1100,7 +1118,7 @@ function frame(now) {
   if (!scrubbing)
     $("timeSlider").value = yearsToSlider(A.yearsSinceJ2000(state.simJD)) * 1e5;
   updateReadouts(camDist);
-  requestAnimationFrame(frame);
+  warm = true;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -1405,6 +1423,7 @@ if (params.get("exposure") === "long") setExposure("long");
 $("loading").classList.add("hidden");
 requestAnimationFrame((t) => {
   last = t;
+  wake();
   frame(t);
   setTimeout(loadWeb, 300);
 });

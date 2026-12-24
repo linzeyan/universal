@@ -130,7 +130,8 @@ function buildMaps() {
     const p = polar(R - w * 0.45, ang, randn() * w * 0.4, randn() * w * 0.4);
     splat(2, p[2], p[3], 1);
   });
-  const tmp = new Float32Array(N * N);
+  const tmp = new Float32Array(N * N),
+    acc = new Float64Array(N);
   const blur = (a, sigma) => {
     const rad = Math.ceil(sigma * 2.5),
       k = [];
@@ -139,24 +140,23 @@ function buildMaps() {
       k.push(Math.exp(-(i * i) / (2 * sigma * sigma)));
       ks += k[k.length - 1];
     }
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        let s = 0;
+    const pass = (from, to, stepX) => {
+      for (let y = 0; y < N; y++) {
+        acc.fill(0);
         for (let i = -rad; i <= rad; i++) {
-          const xx = x + i;
-          if (xx >= 0 && xx < N) s += a[y * N + xx] * k[i + rad];
+          const dx = stepX ? i : 0,
+            yy = stepX ? y : y + i;
+          if (yy < 0 || yy >= N) continue;
+          const w = k[i + rad],
+            x1 = Math.min(N, N - dx);
+          for (let x = Math.max(0, -dx); x < x1; x++)
+            acc[x] += from[yy * N + x + dx] * w;
         }
-        tmp[y * N + x] = s / ks;
+        for (let x = 0; x < N; x++) to[y * N + x] = acc[x] / ks;
       }
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        let s = 0;
-        for (let i = -rad; i <= rad; i++) {
-          const yy = y + i;
-          if (yy >= 0 && yy < N) s += tmp[yy * N + x] * k[i + rad];
-        }
-        a[y * N + x] = s / ks;
-      }
+    };
+    pass(a, tmp, true);
+    pass(tmp, a, false);
   };
   blur(ch[0], 1.2);
   blur(ch[1], 4);

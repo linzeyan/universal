@@ -129,6 +129,9 @@ const TRUE_COLOR = {
 
 const srgbToLinear = (v) =>
   v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+const LINEAR = Float64Array.from({ length: 256 }, (_, i) =>
+  srgbToLinear(i / 255),
+);
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
 function recolor(tex, target) {
@@ -143,18 +146,20 @@ function recolor(tex, target) {
   const L = new Float32Array(d.length / 4);
   let sum = 0;
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-    L[p] = luma([
-      srgbToLinear(d[i] / 255),
-      srgbToLinear(d[i + 1] / 255),
-      srgbToLinear(d[i + 2] / 255),
-    ]);
+    L[p] =
+      0.2126 * LINEAR[d[i]] +
+      0.7152 * LINEAR[d[i + 1]] +
+      0.0722 * LINEAR[d[i + 2]];
     sum += L[p];
   }
-  const k = 1 / (sum / L.length);
-  const tl = luma(target);
+  const gain = (0.5 * L.length) / sum / luma(target);
+  const SRGB = Uint8ClampedArray.from({ length: 65537 }, (_, i) =>
+    linearToSrgb8(i / 65536),
+  );
   for (let i = 0, p = 0; i < d.length; i += 4, p++)
     for (let c = 0; c < 3; c++)
-      d[i + c] = linearToSrgb8(Math.min(1, (target[c] / tl) * L[p] * k * 0.5));
+      d[i + c] =
+        SRGB[Math.min(65536, Math.round(target[c] * L[p] * gain * 65536))];
   g.putImageData(im, 0, 0);
   tex.image = cv;
   tex.needsUpdate = true;

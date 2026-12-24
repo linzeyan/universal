@@ -286,7 +286,7 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
           (i * 73856093) ^ (j * 19349663) ^ (k * 83492791),
         );
         const flip = () => (rnd() < 0.5 ? -1 : 1);
-        tiles.push([
+        tiles.push(
           ...c,
           flip(),
           flip(),
@@ -295,8 +295,10 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
           rnd() * BOX_MPC,
           rnd() * BOX_MPC,
           rnd() * BOX_MPC,
-        ]);
+        );
       }
+  const recs = new Float32Array(tiles);
+  const count = recs.length / TILE_REC;
   const levels = [];
   const group = new THREE.Group();
   const lumMean = lumDensity / (n / BOX_MPC ** 3);
@@ -307,7 +309,7 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
     geo.setAttribute("aMeta", aMeta);
     geo.setAttribute("position", aQ);
     const tileAttr = new THREE.InstancedInterleavedBuffer(
-      new Float32Array(tiles.length * TILE_REC),
+      new Float32Array(recs.length),
       TILE_REC,
     );
     tileAttr.setUsage(THREE.DynamicDrawUsage);
@@ -351,9 +353,10 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
   }
   const frustum = new THREE.Frustum();
   const m = new THREE.Matrix4();
-  const sphere = new THREE.Sphere();
-  const camW = new THREE.Vector3();
-  const s2 = new Float64Array(tiles.length);
+  const inverse = new THREE.Matrix4();
+  const cam = new THREE.Vector3();
+  const s2 = new Float64Array(count);
+  const planes = new Float64Array(24);
   const R_TILE = 0.87 * BOX_MPC + 40;
   function update(camera, root, uProj, growth, visR) {
     root.updateWorldMatrix(true, false);
@@ -361,30 +364,47 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
     frustum.setFromProjectionMatrix(m);
     const e = root.matrixWorld.elements;
     const sc = Math.hypot(e[0], e[1], e[2]);
-    camW.setFromMatrixPosition(camera.matrixWorld);
+    const unit = sc * KM_MPC;
+    cam
+      .setFromMatrixPosition(camera.matrixWorld)
+      .applyMatrix4(inverse.copy(root.matrixWorld).invert())
+      .divideScalar(KM_MPC);
+    frustum.planes.forEach((plane, i) => {
+      const { x, y, z } = plane.normal;
+      for (let c = 0; c < 3; c++)
+        planes[i * 4 + c] =
+          (x * e[c * 4] + y * e[c * 4 + 1] + z * e[c * 4 + 2]) / sc;
+      planes[i * 4 + 3] =
+        (x * e[12] + y * e[13] + z * e[14] + plane.constant) / unit;
+    });
+    const far = R_TILE + (2.5 * visR) / unit;
     let total = 0;
-    for (let t = 0; t < tiles.length; t++) {
-      const c = tiles[t];
-      sphere.center
-        .set(c[0] * KM_MPC, c[1] * KM_MPC, c[2] * KM_MPC)
-        .applyMatrix4(root.matrixWorld);
-      sphere.radius = R_TILE * KM_MPC * sc;
-      if (!frustum.intersectsSphere(sphere)) {
-        s2[t] = -1;
-        continue;
-      }
-      const d = Math.max(sphere.center.distanceTo(camW), sphere.radius * 0.5);
-      if (d - sphere.radius > 2.5 * visR) {
-        s2[t] = -1;
-        continue;
-      }
-      const s = (BOX_MPC * KM_MPC * sc * uProj) / d;
+    tile: for (let t = 0; t < count; t++) {
+      const x = recs[t * TILE_REC],
+        y = recs[t * TILE_REC + 1],
+        z = recs[t * TILE_REC + 2];
+      s2[t] = -1;
+      const dx = x - cam.x,
+        dy = y - cam.y,
+        dz = z - cam.z;
+      const d = Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz), R_TILE * 0.5);
+      if (d > far) continue;
+      for (let i = 0; i < 24; i += 4)
+        if (
+          planes[i] * x +
+            planes[i + 1] * y +
+            planes[i + 2] * z +
+            planes[i + 3] <
+          -R_TILE
+        )
+          continue tile;
+      const s = (BOX_MPC * uProj) / d;
       s2[t] = s * s;
       total += Math.min(n, s * s);
     }
     const alpha = Math.min(1, POINT_BUDGET / Math.max(total, 1));
     for (const L of levels) L.count = 0;
-    for (let t = 0; t < tiles.length; t++) {
+    for (let t = 0; t < count; t++) {
       if (s2[t] < 0) continue;
       const want = alpha * Math.min(n, s2[t]);
       const k = Math.min(
@@ -392,7 +412,8 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
         Math.max(0, Math.round(Math.log2(n / want))),
       );
       const L = levels[k];
-      L.attr.array.set(tiles[t], L.count * TILE_REC);
+      for (let i = 0, o = L.count * TILE_REC; i < TILE_REC; i++)
+        L.attr.array[o + i] = recs[t * TILE_REC + i];
       L.count++;
     }
     for (const L of levels) {
@@ -406,7 +427,7 @@ function proceduralWeb(webBin, uniforms, lumDensity) {
       }
     }
   }
-  return { group: group, update: update, tiles: tiles.length };
+  return { group: group, update: update };
 }
 
 export function makeCosmicWeb(makeLabel, real, webBin) {
