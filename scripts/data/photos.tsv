@@ -1,0 +1,225 @@
+# Real photographs shown on the cards. One photo per object; several objects may share one.
+# ids (;-separated) | file on Wikimedia Commons, or "con:<constellation>" for the NOIRLab / Eckhard Slawik wide field | crop x0,y0,x1,y1 as fractions | zh caption | en caption | credit (empty = author field on Commons)
+star:Sirius|Close-up of Sirius.jpg||日本業餘天文攝影家藤井旭拍的天狼星。四道光芒來自望遠鏡的支架。|Sirius by the Japanese astrophotographer Akira Fujii. The four spikes come from the telescope's supports.|Akira Fujii / ESA/Hubble
+star:Canopus|Canopus.jpg||太空人從國際太空站拍的老人星，視野是附近的星空。|Canopus photographed by an astronaut aboard the International Space Station.|NASA
+star:Rigil Kentaurus;star:Toliman|Best image of Alpha Centauri A and B.jpg||哈伯太空望遠鏡拍的南門二：左邊是 A 星，右邊是 B 星。|Alpha Centauri A (left) and B (right), taken by the Hubble Space Telescope.|ESA/Hubble & NASA
+star:Proxima Centauri|New shot of Proxima Centauri, our nearest neighbour.jpg||哈伯太空望遠鏡拍的比鄰星，離太陽最近的恆星。|Proxima Centauri, the nearest star to the Sun, taken by the Hubble Space Telescope.|ESA/Hubble & NASA
+star:Arcturus|Arcturus (optical).png||數位化巡天底片上的大角星，光暈是過曝造成的。|Arcturus on digitised sky survey plates. The halo is overexposure.|MAST, STScI, NASA
+star:Vega|Star-Vega.png||業餘望遠鏡拍的織女星。|Vega through an amateur telescope.|
+star:Rigel|Treasures3.jpg||參宿七（左下最亮的星）照亮了上方的女巫頭星雲 IC 2118。|Rigel, the brightest star at lower left, lights up the Witch Head Nebula IC 2118.|Robert Gendler
+star:Achernar|Achernar DSS.png||數位化巡天底片上的水委一。|Achernar on Digitized Sky Survey plates.|Roberto Mura / DSS
+star:Betelgeuse|A bubbling Betelgeuse (potw2634a).jpg||ALMA 電波望遠鏡看到的參宿四表面，亮斑是比較熱的地方。|The surface of Betelgeuse seen by the ALMA radio telescope. The bright patches are hotter.|ESO/W. Dent et al.
+star:Hadar|Alpha, Beta and Proxima Centauri (1).jpg||左邊是南門二，右邊是馬腹一。兩顆合稱「指極星」，連線指向南十字。|Alpha Centauri on the left, Hadar on the right. These two Pointers point to the Southern Cross.|
+star:Altair;star:Tarazed;star:Alshain|Altair, Tarazed and Alshain.jpg||左上方三顆排成一列：中間最亮的是牛郎星，兩旁是河鼓一與河鼓三，民間說是牛郎挑著的兩個孩子。|Three stars in a row at upper left: Altair in the middle, with Tarazed and Alshain on either side.|
+star:Acrux;star:Mimosa|Deep Crux wide field with fog.jpg||南十字座與下方的煤袋暗星雲。拍攝時有薄霧，亮星看起來更大，顏色更明顯。|The Southern Cross and the dark Coalsack Nebula. Thin fog swells the bright stars and brings out their colours.|
+star:Aldebaran;star:Ain|Iades and Pleiades (32446251210).jpg||右下的 V 字形是畢宿星團，最亮的橙色星是畢宿五；左上是昴宿星團。|The V-shaped Hyades at lower right, with orange Aldebaran the brightest; the Pleiades at upper left.|
+star:Antares|VLTI reconstructed view of the surface of Antares.jpg||歐南天文台用干涉儀重建的心宿二表面。這是太陽以外，人類看得最清楚的恆星表面之一。|The surface of Antares, reconstructed with ESO's VLT Interferometer: one of the sharpest views of any star beyond the Sun.|ESO/K. Ohnaka
+star:Fomalhaut|Fomalhaut B entire-Hubble Telescope.jpg||哈伯遮住北落師門的星光後，拍到外圍的塵埃環。|With the starlight blocked, Hubble shows the ring of dust around Fomalhaut.|NASA/ESA/Hubble
+star:Deneb|Wide-field view of the Summer Triangle.jpg||夏季大三角與銀河。左邊中間是天津四，上面最亮的是織女星，右下是牛郎星。|The Summer Triangle and the Milky Way: Deneb, Vega and Altair.|NASA, ESA / A. Fujii
+star:Regulus|Regulus and Leo I dwarf (Giuseppe Donatiello).jpg||軒轅十四，正上方那團淡淡的光是 82 萬光年外的矮星系獅子座 I。|Regulus. The faint smudge just above it is Leo I, a dwarf galaxy 820,000 light-years away.|Giuseppe Donatiello
+star:Mizar;star:Alcor|Mizar and Alcor.jpg||右邊一對是開陽，左上是輔星。開陽在望遠鏡裡本身就是雙星。|The pair on the right is Mizar, itself double in a telescope; Alcor is at upper left.|
+star:Polaris|Integrated Flux Nebula Surrounding Polaris - Kush Chandaria.jpg||北極星周圍的暗淡雲氣，是被整個銀河系的星光照亮的塵埃。|The faint clouds around Polaris are dust lit by the light of the whole Milky Way.|
+star:Mirfak|Melotte 20 - Alpha Persei Cluster (55467173213).jpg||天船三與它所在的英仙座 α 星團。|Mirfak among the stars of the Alpha Persei Cluster.|
+star:Almach|Almach dpeach crop.jpg||望遠鏡裡的天大將軍一：一顆橙黃、一顆藍，是天空中顏色對比最強的雙星之一。|Almach in a telescope: one orange star and one blue, among the most colourful doubles in the sky.|
+star:Albireo|Albireo through Celestron C8.jpg||八吋望遠鏡裡的輦道增七，金色與藍色的一對。|Albireo through an 8-inch telescope: one gold star and one blue.|
+star:Sadr|Sadr JeffJohnson.jpg||中間偏右的亮星是天津一，四周的紅光是電離氫發出的，屬於 IC 1318 星雲。|Sadr, right of centre, in the red glow of ionised hydrogen in the nebula IC 1318.|
+star:Gamma Cassiopeiae|Gamma Cassiopeiae and its associated nebulosity.jpg||仙后座 γ 與它照亮的兩團星雲 IC 59、IC 63（左上方的暗紅色雲氣）。|Gamma Cassiopeiae and the two faint nebulae it lights up, IC 59 and IC 63.|
+star:Alnitak|Star-Alnitak.png||參宿一與下方的火焰星雲。|Alnitak with the Flame Nebula below it.|
+star:Alnilam;star:Mintaka|Orion Belt.jpg||獵戶腰帶：左下是參宿一，中間是參宿二，右上是參宿三。左下的亮星雲旁邊藏著馬頭星雲。|Orion's Belt: Alnitak at lower left, Alnilam in the middle, Mintaka at upper right.|Davide De Martin / Digitized Sky Survey
+star:Meissa|Lambda Orionis.jpg||觜宿一照亮的巨大氣泡，位在獵戶的頭部。左下的橙色亮星是參宿四。|The huge bubble lit by Meissa at Orion's head. The orange star at lower left is Betelgeuse.|
+star:Trapezium|Orion Nebula - Hubble 2006 mosaic 18000.jpg||獵戶座大星雲，哈伯用 105 圈軌道拍成。四邊形就在最亮的中心。|The Orion Nebula, built from 105 Hubble orbits. The Trapezium sits in the brightest part.|NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team
+star:Alcyone;star:Maia;star:Electra;star:Atlas|Pleiades large.jpg||昴宿星團。藍色的光是星團剛好穿過的塵埃雲反射的星光。|The Pleiades. The blue haze is starlight reflected by a dust cloud the cluster happens to be crossing.|NASA, ESA, AURA/Caltech, Palomar Observatory
+star:Merope|Reflection nebula IC 349 near Merope.jpg||哈伯拍的巴納德昴宿星雲 IC 349。昴宿五就在畫面右上角外，星光把塵埃推成絲狀。|Hubble's view of IC 349. Merope, just outside the frame at upper right, combs the dust into strands with its light.|NASA and The Hubble Heritage Team (STScI/AURA), G. Herbig and T. Simon (University of Hawaii)
+star:Castor|Castor DSS.png||數位化巡天底片上的北河二。看起來一顆，其實是六顆星。|Castor on Digitized Sky Survey plates. It looks like one star but is really six.|Roberto Mura / DSS
+star:Tejat|Ic443 wide.jpg||左下的亮星是井宿一，中間偏右是水母星雲 IC 443，一萬多年前的超新星遺跡。|Tejat is the bright star at left; the Jellyfish Nebula IC 443, a supernova remnant, lies beside it.|
+star:Alniyat|Rho Ophiuchi.jpg||紅外線太空望遠鏡 WISE 拍的蛇夫座 ρ 雲。右下的粉紅色雲氣就是心宿一照亮的。|The Rho Ophiuchi clouds in infrared by the WISE telescope. The pink cloud at lower right is lit by Alniyat.|NASA/JPL-Caltech/WISE Team
+star:Dschubba|Rho Ophiucus Widefield.jpg||天蠍頭部與蛇夫座 ρ 雲的廣角照片，房宿三就在這片天區的西側。|The head of Scorpius and the colourful Rho Ophiuchi clouds, just east of Dschubba.|
+star:Gacrux|Gacrux.jpg||十字架一，離太陽最近的紅巨星。旁邊的小星只是剛好在同一方向。|Gacrux, the nearest red giant to the Sun. The small star beside it only happens to lie in the same direction.|
+star:Regor|Gamma Velorum (55285474075) (cropped).jpg||天社一與右側的船帆座超新星遺跡。|Regor, with part of the Vela supernova remnant on the right.|
+star:Naos|Zeta Puppis ESO.jpg||弧矢增二十二附近的星空，背後的紅光是古姆星雲。|The sky around Naos. The red glow behind it is the Gum Nebula.|P. Horálek/ESO
+star:Barnard's Star|Widefield image of the sky around Barnard’s Star showing its motion.jpg|0.42,0.42,0.58,0.58|把不同年份的底片疊在一起，中間三個顏色不同的點都是巴納德星：它跑得太快了。|Plates from different years stacked together. The coloured dots in the centre are all Barnard's Star, caught as it moved.|ESO/Digitized Sky Survey 2
+star:Wolf 359|Wolf359.jpg||中間稍微偏上的橘紅色小星是沃夫 359，每年往右下方移動。|The small red star just above the centre is Wolf 359. It drifts towards the lower right every year.|Klaus Hohmann
+star:Epsilon Eridani|Epsilon Eridani ALMA Image.png||ALMA 拍到天苑四的塵埃環，像這個系統的古柏帶。中間的點是恆星。|ALMA's view of the dust ring around Epsilon Eridani, its version of the Kuiper Belt. The dot in the middle is the star.|
+star:Keid|40 Eridani.png||大的是九州殊口增七，旁邊一對是它的白矮星與紅矮星同伴。|Keid with its two companions: a white dwarf and a red dwarf.|Mark Johnston / Azhikerdude
+star:Van Maanen's Star|Van Maanen's Star SDSS.jpg||史隆數位巡天拍的范馬南星，最近的單獨白矮星。|Van Maanen's Star, the nearest solitary white dwarf, in the Sloan Digital Sky Survey.|SDSS / Melina Thévenot
+star:Mira|Mira the star-by Nasa alt crop.jpg||紫外線下的芻藁增二往右飛，拖著 13 光年長的尾巴。這是 2007 年 GALEX 衛星發現的。|Mira in ultraviolet light, racing to the right with a tail 13 light-years long, found by the GALEX satellite in 2007.|NASA/JPL-Caltech/C. Martin (Caltech)/M. Seibert (OCIW)
+star:Mu Cephei|IC 1396 rev 20140921 s (18237481073).jpg||左上方的橙色亮星是造父四，下面是星雲 IC 1396。|Mu Cephei is the orange star at upper left, above the nebula IC 1396.|Giuseppe Donatiello
+star:Rho Cassiopeiae|RhoCas image.png|0.205,0.03,0.985,0.92|CHARA 干涉儀重建的螣蛇十二表面，紅外線影像。|The surface of Rho Cassiopeiae in infrared, reconstructed with the CHARA interferometer.|Anugu et al. 2024
+star:Eta Carinae|EtaCarinae.jpg||哈伯拍的侏儒星雲。1840 年代的大爆發噴出這兩個氣泡，海山二藏在中間。|Hubble's view of the Homunculus Nebula: two lobes thrown out in the 1840s, with Eta Carinae hidden between them.|Nathan Smith (University of California, Berkeley) and NASA
+star:VY Canis Majoris|VLT image of the surroundings of VY Canis Majoris seen with SPHERE.jpg||歐南天文台 SPHERE 拍的大犬座 VY 周圍的塵埃雲，恆星被遮在十字中央。|Dust clouds around VY Canis Majoris, taken with ESO's SPHERE. The star itself is masked at the centre of the cross.|ESO
+star:UY Scuti|UY Scuti zoomed in, DSS2 survey, 2003.png||數位化巡天底片正中央的橙色星就是盾牌座 UY。|UY Scuti is the orange star in the centre of this sky survey image.|ESO/Digitized Sky Survey 2
+star:Stephenson 2-18|Stephenson 2-18 zoomed in, 2MASS survey, 2003.png||2MASS 紅外線巡天影像，中央最亮的是史蒂文森 2-18。|Stephenson 2-18 is the brightest star in the centre of this 2MASS infrared image.|2MASS
+star:WOH G64|WOH G64 VLTI.jpg||銀河系以外第一張恆星特寫，歐南天文台 2024 年發表。外圍是它噴出的塵埃殼。|The first close-up of a star outside our Galaxy, published by ESO in 2024. The ring is dust the star has thrown off.|ESO/K. Ohnaka et al.
+star:R Doradus|Detailed images of the surface of the star R Doradus (eso2412a).jpg||ALMA 在 2023 年 7 月到 8 月拍到劍魚座 R 表面的巨大氣泡在移動，每個都比太陽大得多。|ALMA caught giant bubbles moving on the surface of R Doradus in July and August 2023. Each is far larger than the Sun.|ALMA (ESO/NAOJ/NRAO)/W. Vlemmings et al.
+star:Pi1 Gruis|The surface of the red giant star π1 Gruis from PIONIER on the VLT.jpg||天鶴座 π¹ 的表面。每一塊亮斑都是一個對流胞，寬度約 1.2 億公里。|The surface of Pi1 Gruis. Each bright patch is a convection cell about 120 million km across.|ESO
+star:R Sculptoris|Curious spiral spotted by ALMA around red giant star R Sculptoris (data visualisation).jpg||ALMA 看到玉夫座 R 外圍的螺旋，洩漏了一顆看不見的伴星。|The spiral ALMA found around R Sculptoris gives away an unseen companion.|ALMA (ESO/NAOJ/NRAO)
+star:CW Leonis|CW Leonis - HST - Heic2112a.jpg||哈伯拍的獅子座 CW，星光從塵埃殼的縫隙射出來。|Hubble's view of CW Leonis, with starlight escaping through gaps in its shells of dust.|ESA/Hubble & NASA, T. Ueta, H. Kim
+star:T Coronae Borealis|T CrB-2026Jun23.png|0.14,0.14,0.86,0.86|2026 年 6 月 23 日的北冕座 T，中央的星。它平常只有 10 等。|T Coronae Borealis, the star in the centre, on 23 June 2026. It normally shines at only magnitude 10.|Kevin Heider
+star:RS Puppis|Heic1323a -1243686232.jpg||哈伯拍的船尾座 RS。它每 41 天變亮一次，光像漣漪一樣掃過周圍的塵埃。|Hubble's view of RS Puppis. It brightens every 41 days, and each pulse of light ripples out through the surrounding dust.|NASA, ESA, Hubble Heritage Team (STScI/AURA)-Hubble/Europe Collaboration
+star:V838 Monocerotis|V838 Monocerotis light echo (HST, September 2006).jpg||2006 年的光回聲：2002 年爆發的閃光，這時才照到更外圍的塵埃。|The light echo in 2006: the flash of the 2002 outburst reaching dust farther and farther out.|NASA, ESA and H. Bond (STScI)
+star:Zeta Ophiuchi|Sig12-014.png||史匹哲紅外線太空望遠鏡拍的弓形震波。蛇夫座 ζ 在中間偏左，以每秒約 24 公里往左衝。|The bow shock of Zeta Ophiuchi in infrared by the Spitzer telescope.|NASA/JPL-Caltech
+star:Beta Pictoris|Beta Pictoris (MIRI Image) (2024-101).png||韋伯太空望遠鏡的中紅外線影像。星光被遮住，露出側面看過去的塵埃盤，右上翹起的是「貓尾巴」。|Webb's mid-infrared view. With the star masked, its dust disk shows edge-on, with a curved "cat's tail" at upper right.|NASA, ESA, CSA, STScI, C. Stark and K. Lawson (NASA-GSFC), J. Kammerer (ESO), M. Perrin (STScI)
+star:AU Microscopii|Dusty Debris Disk Around AU Mic (au-mic1).jpeg||韋伯太空望遠鏡在兩個紅外線波段看到的塵埃盤，白色星號是被遮住的恆星。|The dust disk in two infrared bands by the Webb telescope. The white marks show where the star is masked.|NASA, ESA, CSA, K. Lawson (Goddard Space Flight Center), A. Pagan (STScI)
+star:HL Tauri|HL Tau protoplanetary disk.jpg||ALMA 在 2014 年拍的原行星盤。暗環可能是正在形成的行星清出來的。|ALMA's 2014 image of the planet-forming disk. The dark gaps may have been cleared by young planets.|ALMA (ESO/NAOJ/NRAO)
+star:TW Hydrae|TW Hydrae protoplanetary disc.jpg||ALMA 拍的長蛇座 TW 原行星盤，正面朝向我們。|ALMA's view of the planet-forming disk around TW Hydrae, seen face-on.|S. Andrews (Harvard-Smithsonian CfA); B. Saxton (NRAO/AUI/NSF); ALMA (ESO/NAOJ/NRAO)
+star:HR 8799|HR 8799 System (NIRCam image) (weic2504a).jpg||韋伯太空望遠鏡直接拍到的四顆行星 b、c、d、e。星號是被遮住的恆星。|Four planets, b, c, d and e, photographed directly by the Webb telescope. The star symbol marks the masked star.|NASA, ESA, CSA, STScI, W. Balmer (JHU), L. Pueyo (STScI), M. Perrin (STScI)
+star:Helvetios|Wide-field view of the sky around the star 51 Pegasi (eso1517c) (cropped).jpg||中央的亮星是飛馬座 51，1995 年發現第一顆繞行類太陽恆星的行星。|51 Pegasi, the bright star in the centre. In 1995 it gave us the first planet found around a Sun-like star.|ESO/Digitized Sky Survey 2
+star:HD 140283|Oldest star in solar neighbourhood.jpg||數位化巡天底片中央的藍白色亮星就是 HD 140283。|HD 140283 is the bright star in the centre of this Digitized Sky Survey image.|Digitized Sky Survey (DSS), STScI/AURA, Palomar/Caltech, UKSTU/AAO
+star:WR 124|Wolf-Rayet 124 (NIRCam and MIRI composite image).tif||韋伯太空望遠鏡拍的 WR 124。周圍的氣體塵埃都是它自己吹出來的。|WR 124 by the Webb telescope. All the gas and dust around it was blown off by the star itself.|NASA, ESA, CSA, STScI, Webb ERO Production Team
+star:WR 140|WR140.png||韋伯太空望遠鏡拍到的塵埃殼。兩顆星每約 8 年靠近一次，就多一圈。|Shells of dust seen by the Webb telescope. The two stars add one more each time they swing close, about every 8 years.|NASA, ESA, CSA, JWST MIRI & Ryan Lau et al.; Melina Thévenot
+star:R136a1|Grand star-forming region R136 in NGC 2070 (captured by the Hubble Space Telescope).jpg||哈伯拍的蜘蛛星雲中心。R136a1 在右上那團藍色星團的正中央。|The heart of the Tarantula Nebula by Hubble. R136a1 sits in the middle of the blue cluster at upper right.|NASA, ESA, F. Paresce (INAF-IASF), R. O'Connell (University of Virginia) and the WFC3 Science Oversight Committee
+star:Cygnus X-1|Chandra image of Cygnus X-1.jpg||錢德拉 X 光太空望遠鏡拍的天鵝座 X-1。X 光來自掉進黑洞前的熾熱氣體。|Cygnus X-1 in X-rays by the Chandra telescope. The glow comes from hot gas about to fall into the black hole.|NASA/CXC
+star:Gaia BH1|Gaia BH1 PanSTARRS.jpg||中央的亮星是繞著黑洞轉的類太陽恆星，黑洞本身看不見。|The bright star in the centre orbits the black hole. The black hole itself cannot be seen.|Pan-STARRS / Melina Thévenot
+star:Vela Pulsar|Vela Pulsar jet.jpg||錢德拉 X 光影像。脈衝星在亮弧中央，往右上噴出一道噴流。|A Chandra X-ray image. The pulsar sits inside the bright arcs and fires a jet to the upper right.|NASA/CXC/PSU/G. Pavlov et al.
+star:TRAPPIST-1|TRAPPIST-1 SDSS 2009-09-28.png|0.2,0.12,0.86,0.88|史隆數位巡天 2009 年的影像，中央的紅點就是 TRAPPIST-1。|TRAPPIST-1 is the red dot in the centre of this 2009 Sloan Digital Sky Survey image.|SDSS / Nrco0e
+star:Procyon;star:Luyten's Star|con:Canis Minor||||
+star:Capella;star:Menkalinan;star:Almaaz;star:Elnath|con:Auriga||||
+star:Spica;star:Kang;star:Porrima;star:Vindemiatrix;star:Ross 128|con:Virgo||||
+star:Pollux;star:Alhena|con:Gemini||||
+star:Dubhe;star:Merak;star:Phecda;star:Megrez;star:Alioth;star:Alkaid;star:Lalande 21185|con:Ursa Major||||
+star:Phi Sagittarii;star:Kaus Borealis;star:Polis;star:Nunki;star:Tau Sagittarii;star:Ascella;star:Alnasl;star:Kaus Australis|con:Sagittarius||||
+star:Kochab;star:Pherkad|con:Ursa Minor||||
+star:Thuban;star:Edasich;star:Eltanin|con:Draco||||
+star:Alderamin;star:Errai;star:Delta Cephei|con:Cepheus||||
+star:Cor Caroli|con:Canes Venatici||||
+star:Zubenelgenubi;star:Zubeneschamali|con:Libra||||
+star:Fang;star:Xamidimura;star:Acrab;star:Shaula;star:Sargas|con:Scorpius||||
+star:Dabih;star:Algedi;star:Deneb Algedi|con:Capricornus||||
+star:Albali;star:Sadalsuud;star:Sadalmelik|con:Aquarius||||
+star:Markab;star:Algenib;star:Enif;star:Scheat|con:Pegasus||||
+star:Zeta Andromedae;star:Alpheratz;star:Mirach|con:Andromeda||||
+star:Sheratan;star:35 Arietis;star:Hamal|con:Aries||||
+star:Theta Cancri;star:Asellus Australis|con:Cancer||||
+star:Delta Hydrae;star:Alphard;star:Zhang|con:Hydra||||
+star:Alkes|con:Crater||||
+star:Gienah|con:Corvus||||
+star:Sheliak;star:Sulafat;star:Xihe|con:Lyra||||
+star:Bellatrix;star:Saiph|con:Orion||||
+star:Adhara;star:Wezen;star:Mirzam|con:Canis Major||||
+star:Arneb|con:Lepus||||
+star:Phact|con:Columba||||
+star:Denebola;star:Algieba;star:Formosa|con:Leo||||
+star:Izar;star:Alphecca|con:Boötes||||
+star:Unukalhai|con:Serpens Caput||||
+star:Kornephoros;star:Rasalgethi|con:Hercules||||
+star:Rasalhague|con:Ophiuchus||||
+star:Schedar;star:Caph|con:Cassiopeia||||
+star:Algol|con:Perseus||||
+star:Alrescha|con:Pisces||||
+star:Diphda;star:Menkar;star:Tau Ceti|con:Cetus||||
+star:Menkent|con:Centaurus||||
+star:Miaplacidus;star:Avior|con:Carina||||
+star:Suhail|con:Vela||||
+star:Atria|con:Triangulum Australe||||
+star:Peacock|con:Pavo||||
+star:Alnair|con:Grus||||
+star:Ankaa|con:Phoenix||||
+star:61 Cygni;star:P Cygni;star:Tabby's Star|con:Cygnus||||
+star:Kapteyn's Star|con:Pictor||||
+star:PSR B1919+21|con:Vulpecula||||
+x:SN 1054|Crab Nebula.jpg||哈伯拍的蟹狀星雲。1054 年宋朝人看到的客星，留下的殘骸就是它。|The Crab Nebula by Hubble: the wreck of the guest star that Song dynasty observers recorded in 1054.|NASA, ESA, J. Hester and A. Loll (Arizona State University)
+x:SN 1006|SN 1006.jpg||錢德拉 X 光影像，假色。藍色是高能電子，紅色是幾百萬度的氣體。|A false-colour Chandra X-ray image. Blue is high-energy electrons, red is gas at millions of degrees.|NASA/CXC / Smithsonian Institution
+x:SN 1572|NASA's Chandra X-ray Observatory Celebrates 15th Anniversary (18869415468).jpg||錢德拉 X 光影像，假色。外緣的藍色弧線是還在往外衝的震波。|A false-colour Chandra X-ray image. The blue rim is the shock wave, still racing outwards.|NASA/CXC/SAO / Smithsonian Institution
+x:SN 1604|Kepler's Supernova Remnant- A Star's Death Comes to Life (2941498208).jpg||錢德拉長時間曝光的 X 光影像，假色。|A long X-ray exposure by the Chandra telescope, in false colour.|NASA/CXC / Smithsonian Institution
+x:SN 185|RCW 86 - Noirlab2307a.jpg||暗能量相機拍的 RCW 86。紅色絲狀氣體圍成一圈，是公元 185 年那次爆炸留下的外殼。|RCW 86 by the Dark Energy Camera. The ring of red filaments is the shell left by the explosion of AD 185.|CTIO/NOIRLab/DOE/NSF/AURA, T.A. Rector, J. Miller, M. Zamani, D. de Martin
+x:SN 1181|Supernova remnant Pa 30 (noirlab2624a).jpg||北雙子望遠鏡拍的 Pa 30。煙火般的細絲從中央一顆極熱的星射出來。|Pa 30 by the Gemini North telescope. Its firework-like filaments point back to an extremely hot star at the centre.|International Gemini Observatory/NOIRLab/NSF/AURA
+x:Cas A|Cas A (NIRCam image) (weic2330a).jpg||韋伯太空望遠鏡的近紅外線影像。|A near-infrared image by the Webb telescope.|NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)
+x:SN 1987A|SN 1987A (NIRCam image) (SN1987a-1).jpg||韋伯太空望遠鏡的近紅外線影像。中間一圈亮點，是爆炸震波撞上恆星生前吐出的氣體。|A near-infrared image by the Webb telescope. The ring of bright spots is the blast wave hitting gas the star shed before it exploded.|NASA, ESA, CSA, M. Matsuura (Cardiff University), R. Arendt (NASA-GSFC), C. Fransson (Stockholm University), J. Larsson (KTH)
+gc|EHT Sagittarius A black hole.tif||事件視界望遠鏡 2022 年公布的人馬座 A*。中間的暗影就是黑洞，亮環是繞著它的熱氣體。|Sagittarius A* by the Event Horizon Telescope, released in 2022. The dark centre is the black hole's shadow; the ring is hot gas around it.|EHT Collaboration
+lg:Andromeda (M31)|Andromeda Galaxy 560mm FL.jpg||仙女座星系。下方的橢圓光斑是伴星系 M110。|The Andromeda Galaxy. The oval below it is its companion M110.|
+lg:Triangulum (M33)|VST snaps a very detailed view of the Triangulum Galaxy.jpg||歐南天文台 VST 望遠鏡拍的三角座星系，粉紅色的點是正在形成恆星的地方。|The Triangulum Galaxy by ESO's VST telescope. The pink spots are places where stars are forming.|ESO
+lg:LMC|The Large Magellanic Cloud revealed by VISTA.jpg||歐南天文台 VISTA 望遠鏡的近紅外線影像。|A near-infrared image by ESO's VISTA telescope.|ESO/VMC Survey
+lg:SMC|VISTA’s view of the Small Magellanic Cloud.jpg||歐南天文台 VISTA 望遠鏡的近紅外線影像。右側的亮團是球狀星團杜鵑座 47，比小麥哲倫雲近得多。|A near-infrared image by ESO's VISTA telescope. The bright ball at right is the globular cluster 47 Tucanae, which is much closer to us.|ESO/VISTA VMC
+lg:Sagittarius dSph|Messier 54 HST.jpg||哈伯拍的球狀星團 M54，它就位在這個矮星系的核心。整個星系太散、太暗，拍不成一張清楚的照片。|Hubble's view of the globular cluster M54, which sits at the core of this dwarf galaxy. The galaxy itself is too spread out and faint for a clear picture.|ESA/Hubble & NASA
+lg:M32|Messier 32 from Hubble.jpg||哈伯的紫外線影像。藍點是將近 8000 顆高溫的老恆星。|An ultraviolet image by Hubble. The blue dots are nearly 8,000 hot, old stars.|NASA/ESA, T. M. Brown (GSFC)
+lg:NGC 205|Not So Dead After All (48742429322).jpg||哈伯拍的 M110 局部。橢圓星系通常沒有新恆星，它的中心卻有年輕的藍星。|Part of M110 by Hubble. Elliptical galaxies rarely form stars, yet this one has young blue stars at its centre.|ESA/Hubble & NASA, L. Ferrarese et al.
+lg:NGC 6822|Barnard's Galaxy.jpg||歐南天文台拍的巴納德星系，左側的紅色氣泡是恆星誕生的地方。|Barnard's Galaxy by ESO. The red bubbles on the left are regions where stars are being born.|ESO
+lg:Fornax|Fornax dwarf galaxy.jpg||數位化巡天影像。中間那片淡淡的星點就是天爐座矮星系。|A Digitized Sky Survey image. The faint sprinkle of stars in the middle is the Fornax Dwarf.|ESO/Digitized Sky Survey 2
+gc:NGC 5139|Omega Centauri by ESO.jpg||歐南天文台拍的半人馬座 ω，約有一千萬顆恆星。|Omega Centauri by ESO, home to about ten million stars.|ESO
+gc:NGC 104|Heic1510a.tif||哈伯拍的杜鵑座 47 中心。|The centre of 47 Tucanae by Hubble.|NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration
+gc:NGC 6205|Messier 13 (infrared, red, green).jpg||業餘望遠鏡拍的武仙座球狀星團 M13。|The Hercules cluster M13 through an amateur telescope.|
+gc:NGC 6656|The crammed centre of Messier 22.jpg||哈伯拍的 M22 中心。|The centre of M22 by Hubble.|ESA/Hubble & NASA
+gc:NGC 6121|Globular star cluster Messier 4.jpg||歐南天文台拍的 M4，離太陽最近的球狀星團之一。|M4 by ESO, one of the nearest globular clusters to the Sun.|ESO Imaging Survey
+sun|The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg||太陽動力學天文台在極紫外線 30.4 奈米拍的太陽，假色。肉眼看不到這樣的火舌與亮區。|The Sun in extreme ultraviolet light at 30.4 nm by the Solar Dynamics Observatory, in false colour. The eye cannot see these flames and bright regions.|NASA/SDO (AIA)
+p:Mercury|Mercury in true color.jpg||信使號 2008 年飛掠時拍的水星，接近真實顏色。|Mercury in near-true colour, taken by MESSENGER during its 2008 flyby.|NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University/Carnegie Institution of Washington
+p:Venus|PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped2).jpg||水手 10 號 1974 年拍的金星，接近肉眼看到的樣子：只有白茫茫的雲。|Venus as Mariner 10 saw it in 1974, close to what the eye would see: nothing but pale cloud.|NASA/JPL-Caltech
+p:Earth|The Blue Marble, AS17-148-22727.jpg||「藍色彈珠」，1972 年 12 月 7 日阿波羅 17 號的太空人在飛往月球途中拍的。|The Blue Marble, taken by the crew of Apollo 17 on their way to the Moon on 7 December 1972.|NASA/Apollo 17
+p:Mars|OSIRIS Mars true color.jpg||羅塞塔號 2007 年飛掠火星時拍的真實色影像。|Mars in true colour, taken by Rosetta as it flew past in 2007.|ESA & MPS for OSIRIS Team MPS/UPD/LAM/IAA/RSSD/INTA/UPM/DASP/IDA
+p:Jupiter|Jupiter OPAL 2024.png||哈伯 2024 年拍的木星，右下是大紅斑。|Jupiter by Hubble in 2024, with the Great Red Spot at lower right.|NASA, ESA, STScI, A. Simon (NASA-GSFC)
+p:Saturn|Saturn during Equinox.jpg||卡西尼號 2008 年 7 月拍的土星，自然色。左下的小點是土衛六。|Saturn in natural colour, taken by Cassini in July 2008.|NASA/JPL/Space Science Institute
+p:Uranus|Uranus Voyager2 color calibrated.png||航海家 2 號 1986 年 1 月拍的天王星，重新校正成真實顏色。|Uranus by Voyager 2 in January 1986, recalibrated to its true colour.|NASA / Voyager 2 / PDS / Ardenau4
+p:Neptune|Neptune Voyager2 color calibrated.png||航海家 2 號 1989 年 8 月拍的海王星，重新校正成真實顏色。以前流傳的深藍色是加強過的。|Neptune by Voyager 2 in August 1989, recalibrated to its true colour. The familiar deep blue was an enhancement.|NASA / Voyager 2 / PDS / OPUS / Ardenau4
+d:Pluto|Pluto in True Color - High-Res.png||新視野號 2015 年 7 月拍的冥王星，真實色。右下那片心形是史波尼克冰原所在。|Pluto in true colour by New Horizons in July 2015. The pale heart holds the ice plain Sputnik Planitia.|NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex Parker
+d:Ceres|Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg||曙光號 2015 年拍的穀神星，接近真實色。|Ceres in near-true colour, taken by Dawn in 2015.|NASA/JPL-Caltech/UCLA/MPS/DLR/IDA/Justin Cowart
+d:Eris|Eris and moon Dysnomia JWST NIRCam.jpg|0,0,1,0.88|韋伯太空望遠鏡 2024 年拍的鬩神星，左下的小點是它的衛星。還沒有探測器去過，這已經是最清楚的照片之一。|Eris by the Webb telescope in 2024, with its moon Dysnomia at lower left. No spacecraft has visited, so this is about as clear as it gets.|NASA/ESA/CSA JWST NIRCam; A. C. de Souza Feliciano et al.; Melina Thévenot
+d:Haumea|Haumea Hubble.png||哈伯 2015 年拍的妊神星與兩顆衛星。每個方格就是一個像素。|Haumea and its two moons by Hubble in 2015. Each square is one pixel.|NASA/ESA/Hubble / Renerpho
+d:Makemake|Makemake and its moon.jpg||哈伯拍的鳥神星，正上方的小點是它唯一已知的衛星。|Makemake by Hubble. The dot just above it is its only known moon.|NASA, ESA, A. Parker and M. Buie (Southwest Research Institute)
+m:Moon|FullMoon2010.jpg||2010 年 10 月 22 日的滿月，從美國阿拉巴馬州拍的。|The full Moon on 22 October 2010, from Alabama.|Gregory H. Revera
+m:Phobos|Phobos colour 2008.jpg||火星勘測軌道飛行器 2008 年拍的火衛一，右側的大坑是斯蒂克尼。|Phobos by the Mars Reconnaissance Orbiter in 2008.|NASA/JPL-Caltech/University of Arizona
+m:Deimos|NASA-Deimos-MarsMoon-20090221.jpg||火星勘測軌道飛行器 2009 年拍的火衛二，顏色加強過。|Deimos by the Mars Reconnaissance Orbiter in 2009, in enhanced colour.|NASA/JPL/University of Arizona
+m:Io|Io highest resolution natural color.png||伽利略號 1999 年拍的木衛一，接近自然色。黃色來自火山噴出的硫。|Io in near-natural colour by Galileo in 1999. The yellow is sulphur from its volcanoes.|NASA/JPL/University of Arizona
+m:Europa|PIA19048 realistic color Europa mosaic edited.jpg||伽利略號拍的木衛二，接近真實色。棕紅色的線是冰殼上的裂縫。|Europa in near-true colour by Galileo. The reddish lines are cracks in its shell of ice.|NASA/JPL-Caltech/SETI Institute
+m:Ganymede|Ganymede - Perijove 34 Composite.png||朱諾號 2021 年飛掠木衛三時拍的。|Ganymede, taken by Juno as it flew past in 2021.|NASA/JPL-Caltech/SwRI/MSSS/Kevin M. Gill
+m:Callisto|Callisto VGR2 C2060635 OGB.png||航海家 2 號 1979 年拍的木衛四，亮點都是撞擊坑。|Callisto by Voyager 2 in 1979. The bright spots are impact craters.|NASA/JPL/zelario12
+m:Mimas|Mimas Cassini.jpg||卡西尼號拍的土衛一，右邊的大坑是赫歇爾。|Mimas by Cassini, dominated by the crater Herschel.|NASA/JPL-Caltech/Space Science Institute
+m:Enceladus|PIA17202 - Approaching Enceladus.jpg||卡西尼號 2015 年拍的土衛二。|Enceladus, taken by Cassini in 2015.|NASA/JPL-Caltech/Space Science Institute
+m:Tethys|PIA18317-SaturnMoon-Tethys-Cassini-20150411.jpg||卡西尼號 2015 年 4 月 11 日拍的土衛三，右邊的大坑是奧德修斯。|Tethys by Cassini on 11 April 2015, with the giant crater Odysseus at right.|NASA/JPL-Caltech/Space Science Institute
+m:Dione|Dione in natural light.jpg||卡西尼號拍的土衛四，亮紋是冰崖。|Dione by Cassini. The bright streaks are cliffs of ice.|NASA/JPL/Space Science Institute
+m:Rhea|PIA07763 Rhea full globe5.jpg||卡西尼號用 21 張影像拼成的土衛五。|Rhea, pieced together from 21 Cassini images.|NASA/JPL/Space Science Institute
+m:Titan|Titan in true color by Kevin M. Gill.jpg||卡西尼號拍的土衛六，真實色。橘色的霧霾擋住了整個地表。|Titan in true colour from Cassini data. Orange haze hides the whole surface.|NASA/JPL-Caltech/SSI/Kevin M. Gill
+m:Iapetus|Iapetus as seen by Cassini True Color.png||卡西尼號 2007 年拍的土衛八，真實色。右上的暗色就是它的「陰陽臉」。|Iapetus in true colour by Cassini in 2007, on the border between its dark and bright faces.|NASA/JPL/Space Science Institute/Anonymsiy
+m:Miranda|Miranda mosaic in color - Voyager 2.png||航海家 2 號 1986 年拍的天衛五。|Miranda by Voyager 2 in 1986.|NASA/JPL/zelario12
+m:Ariel|Ariel HiRes.jpg|0,0,0.955,1|航海家 2 號 1986 年拍的天衛一，這是最清楚的彩色影像。|Ariel by Voyager 2 in 1986, the best colour view there is.|NASA/JPL
+m:Umbriel|PIA00040 Umbrielx2.47.jpg||航海家 2 號 1986 年拍的天衛二，最上方有一圈亮環。|Umbriel by Voyager 2 in 1986, with a bright ring at the top.|NASA/JPL
+m:Titania|PIA00039 Titania.jpg||航海家 2 號 1986 年拍的天衛三，右邊有長長的裂谷。|Titania by Voyager 2 in 1986, with long rift valleys.|NASA/JPL
+m:Oberon|Oberon in true color by Kevin M. Gill.jpg||航海家 2 號 1986 年拍的天衛四，真實色。|Oberon in true colour from Voyager 2 data of 1986.|NASA/JPL-Caltech/Kevin M. Gill
+m:Triton|Triton color global view.jpg||航海家 2 號 1989 年 8 月 25 日拍的海衛一。|Triton by Voyager 2 on 25 August 1989.|NASA/JPL/Ted Stryk
+m:Charon|Charon in True Color - High-Res.png||新視野號 2015 年拍的冥衛一，真實色。北極的暗紅色斑叫魔多。|Charon in true colour by New Horizons in 2015. The dark red cap is nicknamed Mordor.|NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex Parker
+b:Halley|Lspn comet halley.jpg||1986 年 3 月 8 日從復活節島拍的哈雷彗星。|Halley's Comet from Easter Island on 8 March 1986.|NASA/W. Liller
+b:Encke|Comet Encke.jpg||1994 年 1 月 5 日的恩克彗星，從基特峰拍的。|Comet Encke on 5 January 1994, from Kitt Peak.|Jim Scotti
+b:Tempel 1|PIA02142 Tempel 1 bottom sharped.jpg||深度撞擊號的撞擊器在撞上去之前拍的彗核，2005 年。|The nucleus in 2005, taken by the Deep Impact probe moments before it hit.|NASA/JPL/University of Maryland
+b:Holmes|17pHolmes 071104 eder vga.jpg||2007 年 11 月 4 日，大爆發之後的霍姆斯彗星。|Comet Holmes on 4 November 2007, after its great outburst.|Iván Éder
+b:Tempel–Tuttle|Comet Temple-Tuttle u4jm0404r.fits.gz sci.jpg|0,0,0.93,0.95|哈伯 1998 年 1 月 9 日拍的坦普爾－塔特爾彗星。|Comet Tempel–Tuttle by Hubble on 9 January 1998.|NASA/ESA/Hubble
+b:Tsuchinshan 1|62P 2018-01-14 NEOWISE image 3-color.png||紅外線太空望遠鏡 NEOWISE 在 2018 年 1 月 14 日拍的紫金山一號。|Comet Tsuchinshan 1 in infrared by the NEOWISE telescope on 14 January 2018.|NASA/JPL-Caltech/NEOWISE
+b:Churyumov–Gerasimenko|Comet 67P Churyumov–Gerasimenko (Rosetta).png||羅塞塔號 2014 年 8 月 19 日拍的彗核，像一隻橡皮鴨。|The nucleus, shaped like a rubber duck, taken by Rosetta on 19 August 2014.|ESA/Rosetta/NAVCAM
+b:Wild 2|Wild2 3.jpg||星塵號 2004 年 1 月 2 日拍的彗核，直徑約 5 公里。|The nucleus, about 5 km across, taken by Stardust on 2 January 2004.|NASA/JPL-Caltech
+b:Hartley 2|JpegPIA13576.jpg|0.612,0.586,0.978,0.958|深度撞擊號 2010 年 11 月 4 日拍的彗核，正在噴出氣體。|The nucleus spewing jets of gas, taken by the EPOXI mission on 4 November 2010.|NASA/JPL-Caltech/UMD
+b:Swift–Tuttle|A466 1992-11-25 109PSwift-Tuttle.jpg|0.3,0.12,0.98,0.72|1992 年 11 月 25 日，它上一次回歸時的底片。|A photographic plate from 25 November 1992, during its last return.|Landessternwarte Heidelberg-Königstuhl
+b:Ikeya–Seki|Comet C 1965 S1 Ikeya-Seki.jpg||1965 年清晨天空中的池谷－關彗星。|Comet Ikeya–Seki in the dawn sky in 1965.|Maynard Pittendreigh
+b:Hale–Bopp|Comet-Hale-Bopp-29-03-1997 hires adj.jpg||1997 年 3 月 29 日，克羅埃西亞。藍色是離子尾，白色是塵埃尾。|Croatia, 29 March 1997. The blue tail is ionised gas, the white one dust.|Philipp Salzgeber
+b:Hyakutake|Hyakutake Color.jpg||1996 年 3 月 25 日最接近地球那天的百武彗星，奧地利林茲。|Hyakutake on 25 March 1996, the day it passed closest to Earth, from Linz, Austria.|E. Kolmhofer, H. Raab; Johannes-Kepler-Observatory, Linz
+b:Lovejoy|Iss030e015472 Edit.jpg||太空人 2011 年 12 月從國際太空站拍的洛夫喬伊彗星，下面是地球大氣的輝光。|Comet Lovejoy above Earth's glowing atmosphere, from the International Space Station in December 2011.|NASA/Dan Burbank
+b:Bernardinelli–Bernstein|C-2014UN271-BB Hubble 2022Mar28.png|0.12,0.12,0.88,0.75|哈伯 2022 年 3 月 28 日拍的彗髮，當時離太陽比海王星略近。|The comet's coma by Hubble on 28 March 2022.|NASA/ESA/Hubble / Nrco0e
+b:NEOWISE|Comet 2020 F3 (NEOWISE) on Jul 14 2020 aligned to stars.jpg||2020 年 7 月 14 日的新智彗星。細長的藍色是離子尾，寬的是塵埃尾。|Comet NEOWISE on 14 July 2020. The thin blue tail is ionised gas, the broad one dust.|
+b:Tsuchinshan–ATLAS|C2023A3 2024-10-27 135mm.jpg||2024 年 10 月 27 日的紫金山－阿特拉斯彗星。|Comet Tsuchinshan–ATLAS on 27 October 2024.|
+b:ATLAS (2025)|A colourful view of comet C-2024 G3 (ATLAS) (potw2505d).jpg||2025 年 1 月 19 日，智利帕瑞納天文台上空。|Above Paranal Observatory in Chile on 19 January 2025.|Y. Beletsky (LCO)/ESO
+b:ʻOumuamua|A2017U1 5gsmoothWHT enhanced.jpg||威廉．赫歇爾望遠鏡 2017 年拍的斥候星，就是正中央那個點。旁邊的線是背景星，因為望遠鏡跟著它移動。|ʻOumuamua in 2017 is the dot in the centre. The streaks are background stars, because the telescope was tracking it.|Alan Fitzsimmons (Queen's University Belfast), Isaac Newton Group
+b:Borisov|Comet 2I Borisov at Perihelion in December 2019.tif||哈伯 2019 年 12 月拍的鮑里索夫彗星，剛過近日點。|Comet Borisov by Hubble in December 2019, just after passing closest to the Sun.|NASA, ESA, and D. Jewitt (UCLA)
+b:3I/ATLAS|3I-ATLAS noirlab2532b.jpg||北雙子望遠鏡 2025 年拍的 3I/ATLAS。|3I/ATLAS by the Gemini North telescope in 2025.|International Gemini Observatory/NOIRLab/NSF/AURA/B. Bolin
+b:Vesta|Vesta full mosaic.jpg||曙光號 2011 到 2012 年拍的灶神星。左上三個相連的坑叫「雪人」。|Vesta by Dawn, 2011 to 2012. The three joined craters at upper left are called the Snowman.|NASA/JPL-Caltech/UCAL/MPS/DLR/IDA
+b:Pallas|Pallas - Potw2008a.jpg||歐南天文台的 VLT 拍的智神星兩面，坑坑洞洞像高爾夫球。|Two sides of Pallas by ESO's VLT, pitted like a golf ball.|ESO/M. Marsset et al./MISTRAL algorithm (ONERA/CNRS)
+b:Juno|3 Juno VLT (2021).png||歐南天文台的 VLT 從地球上拍的婚神星。|Juno, photographed from the ground by ESO's VLT.|ESO/Vernazza et al./MISTRAL algorithm (ONERA/CNRS)
+b:Hygiea|SPHERE image of Hygiea.jpg||歐南天文台的 VLT 拍的健神星，圓得可以算是矮行星的候選。|Hygiea by ESO's VLT, round enough to be a candidate dwarf planet.|ESO/P. Vernazza et al./MISTRAL algorithm (ONERA/CNRS)
+b:Psyche|Psyche VLT.png|0.2,0.2,0.8,0.8|歐南天文台的 VLT 拍的靈神星。靈神星號探測器預定 2029 年抵達。|Psyche by ESO's VLT. NASA's Psyche spacecraft is due to arrive in 2029.|ESO/Vernazza et al./MISTRAL algorithm (ONERA/CNRS)
+b:Lutetia|21 Lutetia.png||羅塞塔號 2010 年 7 月 10 日飛掠時拍的司琴星。|Lutetia, taken by Rosetta as it flew past on 10 July 2010.|ESA 2010 MPS for OSIRIS Team MPS/UPD/LAM/IAA/RSSD/INTA/UPM/DASP/IDA
+b:Ida|243 Ida large.jpg||伽利略號 1993 年 8 月飛掠時拍的艾女星。|Ida, taken by Galileo as it flew past in August 1993.|NASA/JPL
+b:Eros|Eros - PIA02923 (color).jpg||會合－舒梅克號 2000 年繞著愛神星飛行時拍的。|Eros in 2000, taken by the orbiting NEAR Shoemaker spacecraft.|NASA/JPL/JHUAPL
+b:Toutatis|4179 Toutatis HQ.png||嫦娥二號 2012 年 12 月 13 日飛掠時拍的圖塔蒂斯。|Toutatis, taken by China's Chang'e 2 as it flew past on 13 December 2012.|Yun Jiang et al. (Chang'e 2)
+b:Itokawa|Itokawa06 hayabusa.jpg||隼鳥號 2005 年拍的糸川，像一條海參。|Itokawa by the Hayabusa spacecraft in 2005.|ISAS, JAXA
+b:Didymos|Didymos Hera 1.png||赫拉號 2026 年 11 月 6 日拍的迪迪莫斯。|Didymos, taken by ESA's Hera on 6 November 2026.|European Space Agency (ESA)
+b:Apophis|PIA24168-Asteroid-99942Apophis-RadarImages-20210326.jpg||2021 年 3 月的雷達影像，圈起來的亮點是毀神星。目前沒有探測器到過那裡。|Radar images from March 2021. The circled spots are Apophis; no spacecraft has reached it yet.|NASA/JPL-Caltech and NSF/AUI/GBO
+b:Bennu|Bennu mosaic OSIRIS-REx (square).png||歐西里斯號拍的貝努，像一顆陀螺。|Bennu, shaped like a spinning top, by OSIRIS-REx.|NASA/Goddard/University of Arizona
+b:Ryugu|162173 Ryugu brightened.png||隼鳥 2 號 2018 年拍的龍宮。|Ryugu by Hayabusa2 in 2018.|JAXA/ISAS / Anonymsiy
+b:Kamoʻoalewa|Tianwen-2 At Kamo'oalewa.jpg||天問二號 2026 年拍的震盪天星。|Kamoʻoalewa by China's Tianwen-2 in 2026.|CNSA / China News Service
+b:Quaoar|Quaoar as taken by NIRCam.png|0,0,1,0.88|韋伯太空望遠鏡拍的創神星，光芒是望遠鏡鏡片造成的。|Quaoar by the Webb telescope. The spikes come from the telescope's mirrors.|NASA/ESA/CSA JWST NIRCam; A. C. de Souza Feliciano et al.; Melina Thévenot
+b:Sedna|Sedna PRC2004-14d.jpg||哈伯 2004 年拍的賽德娜。它太遠，只看得到一個點。|Sedna by Hubble in 2004. It is so far away that only a dot can be seen.|NASA, ESA, M. Brown (Caltech)
+b:Arrokoth|UltimaThule-MVIC-color-20190318.jpg||新視野號 2019 年 1 月 1 日拍的天涯海角，人類探測過最遠的天體。|Arrokoth, the most distant object ever visited, by New Horizons on 1 January 2019.|NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Roman Tkachenko
+s:Perseids|Perseid Meteor Shower at Mojave National Preserve (51374983157) (cropped).jpg||2021 年英仙座流星雨，美國莫哈維沙漠。把 3.5 小時內的 19 張照片疊在一起。|The 2021 Perseids over the Mojave Desert, combining 19 frames from three and a half hours.|Jim Vajda
+s:Geminids|Geminids.jpg||雙子座流星雨，多張疊合。|The Geminids, combining several exposures.|Asim Patel
+s:Leonids|Leonid Meteor.jpg||2009 年獅子座流星雨的一顆流星。前端是燃燒的亮點，後面拖著餘輝。|A meteor from the 2009 Leonids, with its glowing trail behind it.|Navicore
+s:Orionids|Multi colored Orionid.jpg||一顆獵戶座流星。顏色來自流星裡的鈉、鎂等元素與空氣。|An Orionid. The colours come from metals in the meteoroid and from the air.|Brocken Inaglory
+s:Eta Aquariids|Meteor shower in the Chilean Desert (potw2227a).jpg||2022 年 5 月的寶瓶座 η 流星雨，智利阿塔卡馬沙漠。|The Eta Aquariids over the Atacama Desert in Chile in May 2022.|ESO/P. Horálek
+s:Taurids|Tauride-20201204.jpg||2020 年 12 月 4 日白天拍到的金牛座火流星，挪威。|A Taurid fireball on 4 December 2020 over Norway.|
+s:Draconids|Draconids 1933, F. Quenisset.jpg||1933 年 10 月 9 日的天龍座流星暴，一張底片上留下 25 道流星。|The Draconid storm of 9 October 1933: 25 meteors on a single plate.|Ferdinand Quénisset
+s:Lyrids|Stunning Lyrids Over Earth at Night.jpg||太空人 2012 年 4 月 21 日從國際太空站往下拍的天琴座流星，下面是城市燈光。|A Lyrid seen from above, photographed from the International Space Station on 21 April 2012 over city lights.|NASA/Don Pettit
+b:McNaught|McNaughtComet MatakoheNZ.JPG|0,0,1,0.86|2007 年 1 月 20 日傍晚的麥克諾特彗星，紐西蘭馬塔科希。|Comet McNaught on the evening of 20 January 2007, from Matakohe, New Zealand.|Chris Speakman

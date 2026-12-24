@@ -2,67 +2,13 @@ import * as THREE from "three";
 import { KM_PC } from "./astro.js";
 import { bvToRgb } from "./color.js";
 import starsUrl from "./data/stars.bin?url";
-import NAMES from "./data/stars_names.json";
-
-export const STAR_ZH = {
-  Sirius: "天狼星",
-  Canopus: "老人星",
-  Arcturus: "大角星",
-  "Rigil Kentaurus": "南門二",
-  Vega: "織女星",
-  Capella: "五車二",
-  Rigel: "參宿七",
-  Procyon: "南河三",
-  Achernar: "水委一",
-  Betelgeuse: "參宿四",
-  Hadar: "馬腹一",
-  Altair: "牛郎星",
-  Acrux: "十字架二",
-  Aldebaran: "畢宿五",
-  Spica: "角宿一",
-  Antares: "心宿二",
-  Pollux: "北河三",
-  Fomalhaut: "北落師門",
-  Mimosa: "十字架三",
-  Deneb: "天津四",
-  Regulus: "軒轅十四",
-  Adhara: "弧矢七",
-  Castor: "北河二",
-  Gacrux: "十字架一",
-  Shaula: "尾宿八",
-  Bellatrix: "參宿五",
-  Elnath: "五車五",
-  Alnilam: "參宿二",
-  Alnitak: "參宿一",
-  Mintaka: "參宿三",
-  Saiph: "參宿六",
-  Alioth: "玉衡",
-  Dubhe: "天樞",
-  Merak: "天璇",
-  Alkaid: "搖光",
-  Mizar: "開陽",
-  Mirfak: "天船三",
-  Polaris: "北極星",
-  Kochab: "北極二",
-  Algol: "大陵五",
-  Hamal: "婁宿三",
-  Denebola: "五帝座一",
-  Alphard: "星宿一",
-  Rasalhague: "候",
-  Alpheratz: "壁宿二",
-  Wezen: "弧矢一",
-  Menkent: "庫樓三",
-  Eltanin: "天棓四",
-  Enif: "危宿三",
-  Sadr: "天津一",
-  "Proxima Centauri": "比鄰星",
-  "Barnard's Star": "巴納德星",
-};
+import FAMOUS from "./data/famous.json";
 
 const VERT = `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   uniform float uKmPerPc; uniform float uMlim; uniform float uAlpha; uniform float uPixel;
+  uniform int uHide;
   attribute float aAbsMag; attribute vec3 aColor;
   varying vec3 vColor; varying float vI;
   void main() {
@@ -74,7 +20,7 @@ const VERT = `
     vI = clamp(flux, 0.0, 1.0) * uAlpha;
     vColor = aColor * (1.0 + clamp(log(max(flux, 1.0)) * 0.25, 0.0, 2.0));
     gl_PointSize = uPixel * clamp(1.6 + 1.6 * log(max(flux, 1.0)), 1.6, 14.0);
-    if (vI < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    if (vI < 0.004 || gl_VertexID == uHide) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     #include <logdepthbuf_vertex>
   }`;
 
@@ -94,11 +40,14 @@ const FRAG = `
 export async function loadStars(pixelRatio) {
   const buf = await (await fetch(starsUrl)).arrayBuffer();
   const f = new Float32Array(buf);
-  const n = f.length / 5;
+  const extra = FAMOUS.filter((s) => s.i === null);
+  const base = f.length / 5,
+    n = base + extra.length;
+  extra.forEach((s, k) => (s.i = base + k));
   const pos = new Float32Array(n * 3),
     absMag = new Float32Array(n),
     col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < base; i++) {
     const x = f[i * 5],
       y = f[i * 5 + 1],
       z = f[i * 5 + 2];
@@ -107,6 +56,13 @@ export async function loadStars(pixelRatio) {
     pos[i * 3 + 2] = -y * KM_PC;
     absMag[i] = f[i * 5 + 3];
     col.set(bvToRgb(f[i * 5 + 4]), i * 3);
+  }
+  for (const s of FAMOUS) {
+    if (!s.pos) continue;
+    const [x, y, z] = s.pos;
+    pos.set([x * KM_PC, z * KM_PC, -y * KM_PC], s.i * 3);
+    absMag[s.i] = s.mag - 5 * Math.log10(Math.hypot(x, y, z)) + 5;
+    col.set(bvToRgb(s.bv), s.i * 3);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -118,6 +74,7 @@ export async function loadStars(pixelRatio) {
       uMlim: { value: 6.5 },
       uAlpha: { value: 1 },
       uPixel: { value: pixelRatio },
+      uHide: { value: -1 },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -128,12 +85,10 @@ export async function loadStars(pixelRatio) {
   const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
   pts.renderOrder = 3;
-  const named = NAMES.filter((o) => STAR_ZH[o.n]).map((o) => ({
-    en: o.n,
-    zh: STAR_ZH[o.n],
-    pos: [pos[o.i * 3], pos[o.i * 3 + 1], pos[o.i * 3 + 2]],
-    absMag: absMag[o.i],
-    bv: f[o.i * 5 + 4],
+  const named = FAMOUS.map((s) => ({
+    ...s,
+    pos: Array.from(pos.subarray(s.i * 3, s.i * 3 + 3)),
+    absMag: absMag[s.i],
   }));
   return { pts: pts, mat: mat, named: named };
 }

@@ -91,9 +91,7 @@ export function solveKepler(M, e) {
   return E;
 }
 
-export function eclFromElements(a, e, I, omega, Omega, E) {
-  const xp = a * (Math.cos(E) - e);
-  const yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+function fromPerifocal(xp, yp, I, omega, Omega) {
   const co = Math.cos(omega),
     so = Math.sin(omega);
   const cO = Math.cos(Omega),
@@ -105,6 +103,12 @@ export function eclFromElements(a, e, I, omega, Omega, E) {
     (co * sO + so * cO * ci) * xp + (-so * sO + co * cO * ci) * yp,
     so * si * xp + co * si * yp,
   ];
+}
+
+export function eclFromElements(a, e, I, omega, Omega, E) {
+  const xp = a * (Math.cos(E) - e);
+  const yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  return fromPerifocal(xp, yp, I, omega, Omega);
 }
 
 export function planetEcl(p, jd) {
@@ -158,6 +162,125 @@ export function smallBodyEcl(d, jd) {
     d.node * DEG,
     solveKepler(M, d.e),
   );
+}
+
+const GAUSS_K = 0.01720209895;
+
+export function cometPerifocal(el, jd) {
+  const { e, q } = el;
+  const a = q / Math.abs(1 - e);
+  const M = (GAUSS_K * (jd - el.tp)) / Math.pow(a, 1.5);
+  if (e < 1) {
+    const m = normDeg(M / DEG) * DEG;
+    let E = Math.PI;
+    for (let i = 0; i < 100; i++) {
+      const dE = (E - e * Math.sin(E) - Math.abs(m)) / (1 - e * Math.cos(E));
+      E -= dE;
+      if (Math.abs(dE) < 1e-13) break;
+    }
+    E *= Math.sign(m);
+    return [a * (Math.cos(E) - e), a * Math.sqrt(1 - e * e) * Math.sin(E)];
+  }
+  const m = Math.abs(M),
+    c = Math.cbrt(6 * m);
+  let F = Math.min(c, Math.asinh((m + c) / e));
+  for (let i = 0; i < 100; i++) {
+    const dF = (e * Math.sinh(F) - F - m) / (e * Math.cosh(F) - 1);
+    F -= dF;
+    if (!(Math.abs(dF) > 1e-13)) break;
+  }
+  F *= Math.sign(M);
+  return [a * (e - Math.cosh(F)), a * Math.sqrt(e * e - 1) * Math.sinh(F)];
+}
+
+export const cometElements = (b, jd) =>
+  b.next && Math.abs(jd - b.next.tp) < Math.abs(jd - b.tp) ? b.next : b;
+
+export function cometEcl(b, jd) {
+  const el = cometElements(b, jd);
+  const [x, y] = cometPerifocal(el, jd);
+  return fromPerifocal(x, y, el.i * DEG, el.w * DEG, el.node * DEG);
+}
+
+export function cometPathEcl(el, rMax, n = 720) {
+  const p = el.q * (1 + el.e);
+  const c = (p / rMax - 1) / el.e;
+  const nuMax = c <= -1 ? Math.PI : Math.acos(c);
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const nu = nuMax * ((2 * k) / n - 1);
+    const r = p / (1 + el.e * Math.cos(nu));
+    pts.push(
+      fromPerifocal(
+        r * Math.cos(nu),
+        r * Math.sin(nu),
+        el.i * DEG,
+        el.w * DEG,
+        el.node * DEG,
+      ),
+    );
+  }
+  return pts;
+}
+
+const ESCAPE_KMS = 11.2;
+const AUD_KMS = KM_AU / 86400;
+
+function elementsFromState(r, v) {
+  const mu = GAUSS_K * GAUSS_K;
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const R = Math.hypot(...r);
+  const h = cross(r, v),
+    H = Math.hypot(...h);
+  const vxh = cross(v, h);
+  const ev = [0, 1, 2].map((k) => vxh[k] / mu - r[k] / R);
+  const e = Math.hypot(...ev);
+  const node = Math.atan2(h[0], -h[1]);
+  const n = [Math.cos(node), Math.sin(node), 0];
+  const w = Math.atan2(dot(cross(n, ev), h) / H, dot(n, ev));
+  return {
+    q: (H * H) / mu / (1 + e),
+    e: e,
+    i: Math.acos(h[2] / H) / DEG,
+    node: (node / DEG + 360) % 360,
+    w: (w / DEG + 360) % 360,
+  };
+}
+
+export function showerOrbit(s) {
+  const mu = GAUSS_K * GAUSS_K;
+  const e = 0.01671123,
+    p = 1.00000261 * (1 - e * e);
+  const lon = (s.lon + 180) * DEG,
+    nu = lon - 102.93768193 * DEG;
+  const r = p / (1 + e * Math.cos(nu));
+  const vr = Math.sqrt(mu / p) * e * Math.sin(nu),
+    vt = Math.sqrt(mu / p) * (1 + e * Math.cos(nu));
+  const c = Math.cos(lon),
+    d = Math.sin(lon);
+  const pos = [r * c, r * d, 0];
+  const ra = s.ra * DEG,
+    dec = s.dec * DEG;
+  const x = Math.cos(dec) * Math.cos(ra),
+    y = Math.cos(dec) * Math.sin(ra),
+    z = Math.sin(dec);
+  const co = Math.cos(OBLIQUITY),
+    so = Math.sin(OBLIQUITY);
+  const vg = Math.sqrt(s.v * s.v - ESCAPE_KMS * ESCAPE_KMS) / AUD_KMS;
+  let vel = [
+    vr * c - vt * d - vg * x,
+    vr * d + vt * c - vg * (co * y + so * z),
+    -vg * (co * z - so * y),
+  ];
+  const max = Math.sqrt(mu * (2 / r - 1 / 20));
+  const speed = Math.hypot(...vel);
+  if (speed > max) vel = vel.map((v) => (v * max) / speed);
+  return { pos: pos, vel: vel, el: elementsFromState(pos, vel) };
 }
 
 export function orbitEclPoints(el, n = 360) {

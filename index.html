@@ -106,9 +106,9 @@
             <span id="focusType" class="tag"></span>
           </div>
           <div id="distRead" class="readout small"></div>
-          <dl id="facts" class="facts"></dl>
           <div id="prov" class="prov"><i></i><span></span></div>
           <div id="provTime" class="prov hidden"><i></i><span></span></div>
+          <button id="cardBtn" class="btn wide" type="button"></button>
         </section>
         <details class="block" id="layersBox">
           <summary class="eyebrow"><span data-i18n="sLayers"></span></summary>
@@ -181,6 +181,47 @@
       <div id="ladderTrack"></div>
       <div id="ladderMark"></div>
     </div>
+    <aside id="guide" data-view="home">
+      <button id="guideOpen" type="button" aria-expanded="false">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+          <path
+            d="M7 12.2A5.2 5.2 0 1 0 7 1.8a5.2 5.2 0 0 0 0 10.4zM10.8 10.8L14.2 14.2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span></span>
+        <kbd aria-hidden="true">/</kbd>
+      </button>
+      <div id="guideBox">
+        <div id="guideBar">
+          <button id="guideBack" type="button"></button>
+          <h2 id="guideTitle"></h2>
+          <input
+            id="guideInput"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="guideClose" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M3.5 3.5l9 9M12.5 3.5l-9 9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="guideBody"></div>
+        <nav id="guideNav" hidden></nav>
+      </div>
+    </aside>
+    <dialog id="shotView"></dialog>
     <div id="info" class="hidden" role="dialog" aria-labelledby="infoTitle">
       <h2 id="infoTitle" data-i18n="infoTitle"></h2>
       <ol id="infoList"></ol>
@@ -211,7 +252,18 @@
           rotation
         </li>
         <li>Textures: Solar System Scope, CC BY 4.0, based on NASA data</li>
+        <li>
+          Comets, asteroids: NASA/JPL-Caltech (Horizons, Small-Body Database)
+        </li>
+        <li>
+          Meteor showers: International Meteor Organization, Meteor Shower
+          Calendar
+        </li>
       </ul>
+      <details id="photoCredits">
+        <summary></summary>
+        <ul></ul>
+      </details>
       <button id="infoClose" class="btn" data-i18n="close"></button>
     </div>
     <div class="hint" data-i18n="hint"></div>

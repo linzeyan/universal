@@ -10,6 +10,9 @@
   --sun: #ffc977;
   --ill: #8c8f99;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --song:
+    "Songti TC", "Noto Serif TC", "Source Han Serif TC", "PMingLiU", Georgia,
+    serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * {
@@ -239,10 +242,10 @@ canvas {
 .facts {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 3px 12px;
-  margin: 10px 0 0;
-  padding-top: 8px;
-  border-top: 1px dashed var(--hair);
+  gap: 5px 16px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
 }
 .facts dt {
   color: var(--text-dim);
@@ -255,9 +258,6 @@ canvas {
   font-variant-numeric: tabular-nums;
   color: var(--text);
   text-wrap: pretty;
-}
-.facts:empty {
-  display: none;
 }
 details.block > summary {
   display: flex;
@@ -427,6 +427,7 @@ input[type="range"] {
 }
 button:focus-visible,
 input:focus-visible,
+a:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--obs);
   outline-offset: 2px;
@@ -508,6 +509,14 @@ summary:focus-visible {
 }
 #ladderMark[data-kind="ill"] {
   --c: var(--text-dim);
+}
+.guide-open #ladder {
+  right: 376px;
+}
+@media (max-width: 1180px) {
+  .guide-open #ladder {
+    display: none;
+  }
 }
 @media (max-width: 640px) {
   #panel {
@@ -720,4 +729,610 @@ button.btn.follow[aria-pressed="true"]::before {
   height: 1px;
   background: currentColor;
   opacity: 0.7;
+}
+.lbl.comet {
+  color: #bfe3e6;
+  font-size: 10.5px;
+}
+.lbl.rock {
+  color: #cfc3b2;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.lbl.stream {
+  color: #ffdca6;
+  font-size: 10.5px;
+}
+.lbl.pin {
+  opacity: 1;
+}
+.lbl.on {
+  color: #fff;
+  opacity: 1;
+}
+#app.point {
+  cursor: pointer;
+}
+#cardBtn {
+  margin-top: 12px;
+}
+
+#guide {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 6;
+  font-size: 13px;
+}
+#guide button,
+#shotView button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+#guideOpen {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 10px 0 13px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--panel);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  transition:
+    background-color 0.15s,
+    transform 0.1s,
+    opacity 0.2s var(--ease);
+}
+#guideOpen:hover {
+  background: rgba(30, 32, 40, 0.8);
+}
+#guideOpen:active {
+  transform: scale(0.96);
+}
+#guideOpen svg {
+  color: var(--text-dim);
+}
+#guideOpen kbd {
+  min-width: 20px;
+  padding: 2px 0;
+  border: 1px solid var(--hair-strong);
+  border-radius: 5px;
+  font: 11px var(--mono);
+  text-align: center;
+  color: var(--text-dim);
+}
+#guide.open #guideOpen {
+  visibility: hidden;
+  opacity: 0;
+}
+#guideBox {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+  border-radius: 14px;
+  background: rgba(8, 10, 16, 0.8);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 10px 40px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.18s var(--ease),
+    visibility 0s 0.18s;
+}
+#guide.open #guideBox {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+#guideBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px;
+  background: rgba(12, 14, 21, 0.92);
+}
+#guideBack,
+#guideClose {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-dim) !important;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+#guideClose {
+  flex: 0 0 auto;
+  justify-content: center;
+  margin-left: auto;
+}
+#guideBack[hidden],
+#guideNav[hidden] {
+  display: none;
+}
+#guideBack:hover,
+#guideClose:hover {
+  color: var(--text) !important;
+  background: rgba(236, 230, 216, 0.07);
+}
+#guide[data-view="group"] #guideBack span {
+  display: none;
+}
+#guideTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#guide:not([data-view="group"]) #guideTitle {
+  display: none;
+}
+#guideInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+#guideInput::placeholder {
+  color: var(--text-dim);
+}
+#guide:not([data-view="home"]):not([data-view="search"]) #guideInput {
+  display: none;
+}
+#guideBody {
+  flex: 1 0 auto;
+  padding: 0 6px 10px;
+}
+#guideBody h3 {
+  margin: 0;
+  padding: 14px 10px 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+#guide .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  text-align: left;
+  transition: background-color 0.12s;
+}
+#guide .row:hover {
+  background: rgba(236, 230, 216, 0.08);
+}
+#guide .row:active {
+  background: rgba(236, 230, 216, 0.13);
+}
+#guide .row[aria-current] {
+  box-shadow: inset 2px 0 0 var(--sun);
+  border-radius: 2px 9px 9px 2px;
+}
+#guide .row.sub {
+  min-height: 34px;
+  padding-left: 28px;
+  color: #c9c6be;
+}
+#guide .row .nm {
+  flex: 1;
+  text-wrap: balance;
+}
+#guide .row .mt {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#guide .row svg {
+  flex: 0 0 auto;
+  margin-left: -4px;
+  color: var(--text-dim);
+}
+#guide .row .ch {
+  width: 22px;
+  font-family: var(--song);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--sun);
+}
+.none {
+  margin: 12px 10px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.shot {
+  margin: 0 -6px;
+  container-type: inline-size;
+}
+.shot .frame {
+  --hp: calc(100cqw * var(--ar));
+  --hc: min(var(--hp), var(--shot-max, 380px));
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--hc);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #0c0e14;
+  cursor: zoom-in;
+}
+.shot .plate {
+  position: absolute;
+  top: clamp(
+    calc(var(--hc) - var(--hp)),
+    calc(var(--hc) / 2 - var(--my) * var(--hp)),
+    0px
+  );
+  left: 0;
+  width: 100%;
+  height: var(--hp);
+}
+.plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.shot .frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.shot .plate img {
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    opacity 0.7s var(--ease),
+    filter 0.7s var(--ease);
+}
+.shot.on .plate img {
+  opacity: 1;
+  filter: none;
+}
+.mark {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid var(--sun);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.shot .mark {
+  opacity: 0;
+  transform: scale(1.7);
+  transition:
+    opacity 0.35s 0.45s var(--ease),
+    transform 0.35s 0.45s var(--ease);
+}
+.shot.on .mark {
+  opacity: 1;
+  transform: none;
+}
+.seal {
+  writing-mode: vertical-rl;
+  font-family: var(--song);
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  color: #fff6e2;
+}
+.shot .seal {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  text-shadow:
+    0 0 3px #000,
+    0 0 10px #000,
+    0 1px 18px #000;
+}
+.shot figcaption,
+.big figcaption {
+  padding: 8px 16px 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #b3b2b0;
+  text-wrap: pretty;
+}
+.credit {
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+.credit a {
+  color: inherit;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 2px;
+}
+.credit a:hover {
+  color: var(--text);
+}
+#guide[data-view="card"] #guideBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+#guideBody > :not(.shot):not(.row):not(section):not(h3):not(.none) {
+  margin: 0 10px;
+}
+.who {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.who h2 {
+  margin: 0;
+  font-family: var(--song);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.who h2:focus {
+  outline: none;
+}
+.alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 5px 0 0;
+  color: var(--text-dim);
+}
+.about {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #dcd7ca;
+  text-wrap: pretty;
+}
+.acts,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acts button.btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.links {
+  align-items: baseline;
+  gap: 2px 4px;
+}
+.links span {
+  margin-right: 6px;
+  color: var(--text-dim);
+}
+.links button {
+  position: relative;
+  padding: 5px 6px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 4px;
+}
+.links button:hover {
+  text-decoration-color: currentColor;
+}
+.note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+#guideNav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  border-top: 1px solid var(--hair);
+  background: rgba(12, 14, 21, 0.94);
+}
+#guideNav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  transition: background-color 0.12s;
+}
+#guideNav button:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+#guideNav button:hover {
+  background: rgba(236, 230, 216, 0.07);
+}
+#guideNav button:focus-visible {
+  outline-offset: -3px;
+}
+#guideNav svg {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+}
+#guideNav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#guideNav small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+#shotView {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+#shotView::backdrop {
+  background: rgba(2, 3, 6, 0.9);
+}
+#shotView .big {
+  margin: 0;
+}
+#shotView .plate {
+  position: relative;
+  display: block;
+  width: min(94vw, calc((100vh - 130px) / var(--ar)), var(--w));
+  aspect-ratio: 1 / var(--ar);
+  margin: 0 auto;
+}
+#shotView .big figcaption {
+  max-width: 70ch;
+  margin: 0 auto;
+  font-size: 13px;
+}
+#shotView > button {
+  display: block;
+  min-height: 40px;
+  margin: 12px auto 0;
+  padding: 0 22px;
+}
+#photoCredits {
+  margin-top: 10px;
+}
+#photoCredits summary {
+  min-height: 28px;
+  color: var(--text);
+  cursor: pointer;
+}
+#photoCredits ul {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 1120px) {
+  body.guide-open .hint {
+    display: none;
+  }
+}
+@media (max-width: 900px) and (min-height: 501px) {
+  .hint {
+    display: none;
+  }
+  #guide {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+  }
+  #guideOpen {
+    position: absolute;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 50%;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 24px;
+    transform: translateX(-50%);
+    font-size: 14px !important;
+  }
+  #guideOpen:active {
+    transform: translateX(-50%) scale(0.96);
+  }
+  #guideOpen kbd {
+    display: none;
+  }
+  #guideBox {
+    --shot-max: 24svh;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-width: 640px;
+    max-height: 52svh;
+    margin: 0 auto;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(12px);
+  }
+  #guide[data-view="home"] #guideBox,
+  #guide[data-view="group"] #guideBox,
+  #guide[data-view="search"] #guideBox {
+    height: 60svh;
+    max-height: 60svh;
+  }
+  #guideBack,
+  #guideClose {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #guide .row {
+    min-height: 44px;
+  }
+  .acts button.btn {
+    min-height: 44px;
+  }
+  .links button {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  #guideInput {
+    height: 44px;
+    font-size: 16px;
+  }
+  #guideNav {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot .plate img {
+    filter: none;
+  }
 }

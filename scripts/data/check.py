@@ -20,8 +20,8 @@ def check(label, ok, detail=""):
 
 
 stars = np.fromfile(os.path.join(SRC, "stars.bin"), dtype="<f4").reshape(-1, 5)
-names = json.load(open(os.path.join(SRC, "stars_names.json")))
-sirius = next(n["i"] for n in names if n["n"] == "Sirius")
+famous = json.load(open(os.path.join(SRC, "famous.json")))
+sirius = next(s["i"] for s in famous if s["en"] == "Sirius")
 x, y, z, am, ci = stars[sirius]
 d = math.sqrt(x * x + y * y + z * z)
 print(f"Sirius: index={sirius} xyz=({x:.3f},{y:.3f},{z:.3f}) pc  |d|={d:.3f}  absmag={am:.2f}  ci={ci:.3f}  (stars total {len(stars)})")

@@ -227,9 +227,9 @@ export function buildLocal(pixelRatio) {
         pos: p,
         radius: m.rKpc * KM_KPC,
         kind: "galaxy",
-        mesh: m.rKpc > 2 ? galaxyPlane(m, p) : null,
+        mesh: m.incl || m.irregular ? galaxyPlane(m, p) : null,
       });
-      if (m.rKpc > 2) continue;
+      if (m.incl || m.irregular) continue;
     }
     const Mv = d.Mv ?? -10;
     const rPc = d.rh_pc ? d.rh_pc * 3 : Math.pow(10, -0.2 * Mv) * 2;

@@ -1,0 +1,190 @@
+# Famous stars shown with a label, a card and an entry in the star finder.
+# en | zh | traditional Chinese asterism name (empty = same as zh) | designation | HIP number (- = no HIP number or no distance in HYG, see SKY in famous.py) | finder groups | English Wikipedia title
+Sirius|天狼星|天狼|α CMa|32349|bright|Sirius
+Canopus|老人星|老人|α Car|30438|bright|Canopus
+Rigil Kentaurus|南門二||α Cen A|71683|bright,near|Alpha Centauri
+Arcturus|大角星|大角|α Boo|69673|bright|Arcturus
+Vega|織女星|織女一|α Lyr|91262|bright,story|Vega
+Capella|五車二||α Aur|24608|bright|Capella
+Rigel|參宿七||β Ori|24436|bright,season|Rigel
+Procyon|南河三||α CMi|37279|bright|Procyon
+Achernar|水委一||α Eri|7588|bright|Achernar
+Betelgeuse|參宿四||α Ori|27989|bright,season|Betelgeuse
+Hadar|馬腹一||β Cen|68702|bright|Beta Centauri
+Altair|牛郎星|河鼓二|α Aql|97649|bright,story|Altair
+Acrux|十字架二||α Cru|60718|bright|Acrux
+Aldebaran|畢宿五||α Tau|21421|bright|Aldebaran
+Spica|角宿一||α Vir|65474|bright,xiu|Spica
+Antares|心宿二|心宿二（大火）|α Sco|80763|bright|Antares
+Pollux|北河三||β Gem|37826|bright|Pollux (star)
+Fomalhaut|北落師門||α PsA|113368|bright|Fomalhaut
+Deneb|天津四||α Cyg|102098|bright,story|Deneb
+Mimosa|十字架三||β Cru|62434|bright|Mimosa (star)
+Regulus|軒轅十四||α Leo|49669|bright|Regulus
+Dubhe|天樞|北斗一|α UMa|54061|dipper|Alpha Ursae Majoris
+Merak|天璇|北斗二|β UMa|53910|dipper|Beta Ursae Majoris
+Phecda|天璣|北斗三|γ UMa|58001|dipper|Gamma Ursae Majoris
+Megrez|天權|北斗四|δ UMa|59774|dipper|Delta Ursae Majoris
+Alioth|玉衡|北斗五|ε UMa|62956|dipper|Epsilon Ursae Majoris
+Mizar|開陽|北斗六|ζ UMa|65378|dipper|Mizar
+Alkaid|搖光|北斗七|η UMa|67301|dipper|Eta Ursae Majoris
+Alcor|輔||80 UMa|65477|dipper|Alcor (star)
+Phi Sagittarii|斗宿一||φ Sgr|92041|south,xiu|Phi Sagittarii
+Kaus Borealis|斗宿二||λ Sgr|90496|south|Lambda Sagittarii
+Polis|斗宿三||μ Sgr|-|south|Mu Sagittarii
+Nunki|斗宿四||σ Sgr|92855|south|Sigma Sagittarii
+Tau Sagittarii|斗宿五||τ Sgr|93864|south|Tau Sagittarii
+Ascella|斗宿六||ζ Sgr|93506|south|Zeta Sagittarii
+Polaris|北極星|勾陳一|α UMi|11767|pole|Polaris
+Kochab|帝星|北極二|β UMi|72607|pole|Beta Ursae Minoris
+Pherkad|太子|北極一|γ UMi|75097|pole|Gamma Ursae Minoris
+Thuban|右樞|紫微右垣一|α Dra|68756|pole|Thuban
+Edasich|左樞|紫微左垣一|ι Dra|75458|pole|Iota Draconis
+Eltanin|天棓四||γ Dra|87833|pole|Gamma Draconis
+Alderamin|天鉤五||α Cep|105199|pole|Alpha Cephei
+Errai|少衛增八||γ Cep|116727|pole|Gamma Cephei
+Cor Caroli|常陳一||α CVn|63125|pole|Cor Caroli
+Kang|亢宿一||κ Vir|69427|xiu|Kappa Virginis
+Zubenelgenubi|氐宿一||α Lib|72622|xiu|Alpha Librae
+Fang|房宿一||π Sco|78265|xiu|Pi Scorpii
+Alniyat|心宿一||σ Sco|80112|xiu|Sigma Scorpii
+Xamidimura|尾宿一||μ¹ Sco|82514|xiu|Mu1 Scorpii
+Alnasl|箕宿一||γ Sgr|88635|xiu|Gamma2 Sagittarii
+Dabih|牛宿一||β Cap|100345|xiu|Beta Capricorni
+Albali|女宿一||ε Aqr|102618|xiu|Epsilon Aquarii
+Sadalsuud|虛宿一||β Aqr|106278|xiu|Beta Aquarii
+Sadalmelik|危宿一||α Aqr|109074|xiu|Alpha Aquarii
+Markab|室宿一||α Peg|113963|xiu|Alpha Pegasi
+Algenib|壁宿一||γ Peg|1067|xiu|Gamma Pegasi
+Zeta Andromedae|奎宿二||ζ And|3693|xiu|Zeta Andromedae
+Sheratan|婁宿一||β Ari|8903|xiu|Beta Arietis
+35 Arietis|胃宿一||35 Ari|12719|xiu|35 Arietis
+Electra|昴宿一||17 Tau|17499|xiu|Electra (star)
+Ain|畢宿一||ε Tau|20889|xiu|Epsilon Tauri
+Meissa|觜宿一||λ Ori|26207|xiu|Lambda Orionis
+Alnitak|參宿一||ζ Ori|26727|xiu,season|Alnitak
+Tejat|井宿一||μ Gem|30343|xiu|Mu Geminorum
+Theta Cancri|鬼宿一||θ Cnc|41822|xiu|Theta Cancri
+Delta Hydrae|柳宿一||δ Hya|42313|xiu|Delta Hydrae
+Alphard|星宿一||α Hya|46390|xiu|Alphard
+Zhang|張宿一||υ¹ Hya|48356|xiu|Upsilon1 Hydrae
+Alkes|翼宿一||α Crt|53740|xiu|Alpha Crateris
+Gienah|軫宿一||γ Crv|59803|xiu|Gamma Corvi
+Tarazed|河鼓三||γ Aql|97278|story|Gamma Aquilae
+Alshain|河鼓一||β Aql|98036|story|Beta Aquilae
+Albireo|輦道增七||β Cyg|95947|story|Albireo
+Sadr|天津一||γ Cyg|100453|story|Gamma Cygni
+Sheliak|漸臺二||β Lyr|92420|story|Beta Lyrae
+Sulafat|漸臺三||γ Lyr|93194|story|Gamma Lyrae
+Alnilam|參宿二||ε Ori|26311|season|Alnilam
+Mintaka|參宿三||δ Ori|25930|season|Mintaka
+Bellatrix|參宿五||γ Ori|25336|season|Bellatrix
+Saiph|參宿六||κ Ori|27366|season|Kappa Orionis
+Trapezium|伐二|伐二（獵戶座四邊形）|θ¹ Ori C|26221|season|Theta1 Orionis C
+Castor|北河二||α Gem|36850|season|Castor (star)
+Alhena|井宿三||γ Gem|31681|season|Gamma Geminorum
+Elnath|五車五||β Tau|25428|season|Beta Tauri
+Menkalinan|五車三||β Aur|28360|season|Beta Aurigae
+Alcyone|昴宿六||η Tau|17702|season|Alcyone (star)
+Maia|昴宿四||20 Tau|17573|season|Maia (star)
+Merope|昴宿五||23 Tau|17608|season|Merope (star)
+Atlas|昴宿七||27 Tau|17847|season|Atlas (star)
+Asellus Australis|鬼宿四||δ Cnc|42911|season|Delta Cancri
+Adhara|弧矢七||ε CMa|33579|season|Epsilon Canis Majoris
+Wezen|弧矢一||δ CMa|34444|season|Delta Canis Majoris
+Mirzam|軍市一||β CMa|30324|season|Beta Canis Majoris
+Arneb|廁一||α Lep|25985|season|Alpha Leporis
+Phact|丈人一||α Col|26634|season|Alpha Columbae
+Algieba|軒轅十二||γ Leo|50583|season|Gamma Leonis
+Denebola|五帝座一||β Leo|57632|season|Denebola
+Porrima|東上相|太微左垣二|γ Vir|61941|season|Gamma Virginis
+Vindemiatrix|東次將|太微左垣四|ε Vir|63608|season|Epsilon Virginis
+Izar|梗河一||ε Boo|72105|season|Epsilon Boötis
+Alphecca|貫索四||α CrB|76267|season|Alpha Coronae Borealis
+Zubeneschamali|氐宿四||β Lib|74785|season|Beta Librae
+Unukalhai|蜀|天市右垣七|α Ser|77070|season|Alpha Serpentis
+Kornephoros|河中|天市右垣一|β Her|80816|season|Beta Herculis
+Rasalgethi|帝座||α Her|84345|season|Alpha Herculis
+Rasalhague|候||α Oph|86032|season|Alpha Ophiuchi
+Dschubba|房宿三||δ Sco|78401|season|Delta Scorpii
+Acrab|房宿四||β Sco|78820|season|Beta Scorpii
+Shaula|尾宿八||λ Sco|85927|season|Lambda Scorpii
+Sargas|尾宿五||θ Sco|86228|season|Theta Scorpii
+Kaus Australis|箕宿三||ε Sgr|90185|season|Epsilon Sagittarii
+Algedi|牛宿二||α² Cap|100064|season|Alpha2 Capricorni
+Deneb Algedi|壘壁陣四||δ Cap|107556|season|Delta Capricorni
+Enif|危宿三||ε Peg|107315|season|Epsilon Pegasi
+Scheat|室宿二||β Peg|113881|season|Beta Pegasi
+Alpheratz|壁宿二||α And|677|season|Alpha Andromedae
+Mirach|奎宿九||β And|5447|season|Beta Andromedae
+Almach|天大將軍一||γ And|9640|season|Gamma Andromedae
+Schedar|王良四||α Cas|3179|season|Alpha Cassiopeiae
+Caph|王良一||β Cas|746|season|Beta Cassiopeiae
+Gamma Cassiopeiae|策||γ Cas|4427|season|Gamma Cassiopeiae
+Mirfak|天船三||α Per|15863|season|Alpha Persei
+Algol|大陵五||β Per|14576|season,odd|Algol
+Hamal|婁宿三||α Ari|9884|season|Hamal
+Alrescha|外屏七||α Psc|9487|season|Alpha Piscium
+Diphda|土司空||β Cet|3419|season|Beta Ceti
+Menkar|天囷一||α Cet|14135|season|Alpha Ceti
+Gacrux|十字架一||γ Cru|61084|season|Gacrux
+Menkent|庫樓三||θ Cen|68933|season|Theta Centauri
+Miaplacidus|南船五||β Car|45238|season|Beta Carinae
+Avior|海石一||ε Car|41037|season|Epsilon Carinae
+Regor|天社一||γ² Vel|39953|season|Gamma Velorum
+Suhail|天記||λ Vel|44816|season|Lambda Velorum
+Naos|弧矢增二十二||ζ Pup|39429|season|Zeta Puppis
+Atria|三角形三||α TrA|82273|season|Alpha Trianguli Australis
+Peacock|孔雀十一||α Pav|100751|season|Alpha Pavonis
+Alnair|鶴一||α Gru|109268|season|Alpha Gruis
+Ankaa|火鳥六||α Phe|2081|season|Alpha Phoenicis
+Proxima Centauri|比鄰星||α Cen C|70890|near|Proxima Centauri
+Toliman|南門二 B||α Cen B|71681|near|Alpha Centauri
+Barnard's Star|巴納德星|||87937|near|Barnard's Star
+Wolf 359|沃夫 359||CN Leo|-|near|Wolf 359
+Lalande 21185|拉蘭德 21185|||54035|near|Lalande 21185
+Epsilon Eridani|天苑四||ε Eri|16537|near|Epsilon Eridani
+Ross 128|羅斯 128||FI Vir|57548|near|Ross 128
+61 Cygni|天津增二十九||61 Cyg|104214|near|61 Cygni
+Luyten's Star|魯坦星|||36208|near|Luyten's Star
+Tau Ceti|天倉五||τ Cet|8102|near|Tau Ceti
+Kapteyn's Star|卡普坦星|||24186|near|Kapteyn's Star
+Van Maanen's Star|范馬南星|||3829|near|Van Maanen 2
+Keid|九州殊口增七||ο² Eri|19849|near|40 Eridani
+TRAPPIST-1|TRAPPIST-1|||-|near,odd|TRAPPIST-1
+Mira|芻藁增二||ο Cet|10826|odd|Mira
+Delta Cephei|造父一||δ Cep|110991|odd|Delta Cephei
+Mu Cephei|造父四|造父四（石榴石星）|μ Cep|-|odd|Mu Cephei
+Rho Cassiopeiae|螣蛇十二||ρ Cas|-|odd|Rho Cassiopeiae
+Almaaz|柱一||ε Aur|23416|odd|Epsilon Aurigae
+Eta Carinae|海山二||η Car|-|odd|Eta Carinae
+P Cygni|天津增九||34 Cyg|-|odd|P Cygni
+VY Canis Majoris|大犬座 VY||VY CMa|-|odd|VY Canis Majoris
+UY Scuti|盾牌座 UY||UY Sct|-|odd|UY Scuti
+Stephenson 2-18|史蒂文森 2-18|||-|odd|Stephenson 2 DFK 1
+WOH G64|WOH G64|||-|odd|WOH G64
+R Doradus|劍魚座 R||R Dor|21479|odd|R Doradus
+Pi1 Gruis|天鶴座 π¹||π¹ Gru|110478|odd|Pi1 Gruis
+R Sculptoris|玉夫座 R||R Scl|6759|odd|R Sculptoris
+CW Leonis|獅子座 CW||CW Leo|-|odd|CW Leonis
+T Coronae Borealis|北冕座 T||T CrB|-|odd|T Coronae Borealis
+RS Puppis|船尾座 RS||RS Pup|40233|odd|RS Puppis
+V838 Monocerotis|麒麟座 V838||V838 Mon|-|odd|V838 Monocerotis
+Zeta Ophiuchi|韓|天市右垣十一|ζ Oph|81377|odd|Zeta Ophiuchi
+Beta Pictoris|老人增四||β Pic|27321|odd|Beta Pictoris
+AU Microscopii|顯微鏡座 AU||AU Mic|102409|odd|AU Microscopii
+HL Tauri|金牛座 HL||HL Tau|-|odd|HL Tauri
+TW Hydrae|長蛇座 TW||TW Hya|53911|odd|TW Hydrae
+HR 8799|HR 8799|||114189|odd|HR 8799
+Helvetios|室宿增一||51 Peg|113357|odd|51 Pegasi
+Formosa|福爾摩沙||HD 100655|56508|odd|HD 100655
+Xihe|羲和||HD 173416|91852|odd|HD 173416
+Tabby's Star|塔比星||KIC 8462852|-|odd|Tabby's Star
+HD 140283|瑪土撒拉星||HD 140283|76976|odd|HD 140283
+WR 124|WR 124|||-|odd|WR 124
+WR 140|WR 140|||100287|odd|WR 140
+R136a1|R136a1|||-|odd|R136a1
+Cygnus X-1|天鵝座 X-1||HDE 226868|98298|odd|Cygnus X-1
+Gaia BH1|蓋亞 BH1|||-|odd|Gaia BH1
+Vela Pulsar|船帆座脈衝星|||-|odd|Vela Pulsar
+PSR B1919+21|小綠人一號||CP 1919|-|odd|PSR B1919+21

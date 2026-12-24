@@ -185,7 +185,7 @@ export const DWARFS = [
   {
     name: "穀神星",
     en: "Ceres",
-    color: 11575408,
+    color: 10131087,
     radiusKm: 469,
     a: 2.7656,
     e: 0.0797,

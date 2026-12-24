@@ -104,15 +104,8 @@ def build_hyg():
     arr = np.stack([x, y, z, absmag, ci], axis=1)[order].astype("<f4")
     path = os.path.join(OUT, "stars.bin")
     arr.tofile(path)
-    names = []
-    for new_i, old_i in enumerate(order):
-        p = keep[old_i]["proper"].strip()
-        if p:
-            names.append({"i": new_i, "n": p})
-    write_json(os.path.join(OUT, "stars_names.json"), names)
     note("stars.bin", size=os.path.getsize(path), raw=n_raw, kept=len(keep), floats_per_star=5)
-    note("stars_names.json", size=os.path.getsize(os.path.join(OUT, "stars_names.json")), count=len(names))
-    log("stars", n_raw, "->", len(keep), "named", len(names))
+    log("stars", n_raw, "->", len(keep))
 
 
 # ---------------------------------------------------------------- 3. Harris globulars

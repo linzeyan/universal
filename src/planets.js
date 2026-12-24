@@ -169,12 +169,12 @@ const linearToSrgb8 = (v) =>
     255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055),
   );
 
-export function bodyMaterial(name, fallbackMap) {
+export function bodyMaterial(name) {
   if (name === "Earth") return earthMaterial();
   const url = MAPS[name];
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   const target = TRUE_COLOR[name];
-  mat.map = url ? tex(url, target && ((t) => recolor(t, target))) : fallbackMap;
+  mat.map = tex(url, target && ((t) => recolor(t, target)));
   return mat;
 }
 
@@ -225,8 +225,8 @@ void main() {
   float mu = max(dot(normalize(vN), normalize(vView)), 0.0);
   float limb = 1.0 - 0.6 * (1.0 - mu) - 0.2 * (1.0 - mu) * (1.0 - mu);
   vec3 t = texture2D(uMap, vUv).rgb;
-  vec3 c = mix(vec3(dot(t, vec3(0.3, 0.55, 0.15))), t, 0.2) * uTint;
-  gl_FragColor = vec4(c * limb * 3.0, 1.0);
+  vec3 c = (0.62 + 0.6 * dot(t, vec3(0.3, 0.55, 0.15))) * uTint;
+  gl_FragColor = vec4(c * limb * 1.5, 1.0);
 }`,
   });
 }
