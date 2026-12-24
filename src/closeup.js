@@ -128,8 +128,22 @@ export function starCloseup(cloud) {
   );
   point.frustumCulled = false;
   let host = null,
-    glow = null;
+    glow = null,
+    gain = 1;
   return {
+    get parts() {
+      return host ? [mesh, point, glow] : [];
+    },
+    expose(dim, haze) {
+      if (!host) return null;
+      uniforms.uGain.value = gain * dim;
+      glow.material.opacity = 0.5 * haze;
+      return {
+        color: uniforms.uColor.value.clone().lerp(uniforms.uHot.value, 0.5),
+        gain: gain * dim,
+        limb: uniforms.uLimb.value,
+      };
+    },
     attach(n) {
       const star = n.kind === "star" ? n : null;
       if (star === host) return;
@@ -152,7 +166,7 @@ export function starCloseup(cloud) {
       uniforms.uCells.value = look.cells;
       uniforms.uAmp.value = look.amp;
       uniforms.uLimb.value = look.limb;
-      uniforms.uGain.value = look.gain;
+      uniforms.uGain.value = gain = look.gain;
       uniforms.uFlat.value = look.flat;
       mesh.scale.set(n.radius, n.radius * (1 - look.flat), n.radius);
       mesh.rotation.z = look.flat ? 0.35 : 0;
@@ -169,8 +183,9 @@ export function starCloseup(cloud) {
       glow.material.opacity = 0.5;
       host.obj.add(mesh, point, glow);
     },
-    update(px) {
+    update(pxOf) {
       if (!host) return;
+      const px = pxOf(host);
       mesh.visible = glow.visible = px > 0.7;
       point.visible = px < 3;
     },

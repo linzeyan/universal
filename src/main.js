@@ -35,9 +35,20 @@ import webUrl from "./data/web.bin?url";
 import iconUrl from "./icon.svg?url";
 import touchIconUrl from "./icon-180.png?url";
 import { gaiaSky, cmbSphere } from "./sky.js";
-import { loadStars } from "./stars.js";
+import { loadStars, starSwarm } from "./stars.js";
 import { bodyFacts, apparentMag, perihelionNear, R_SUN_KM } from "./facts.js";
 import { starCloseup } from "./closeup.js";
+import {
+  HOLES,
+  holePlace,
+  horizonKm,
+  mateAt,
+  orbitPoint,
+  skyAxes,
+  spinAxis,
+} from "./holes.js";
+import { blackHoleLens, ringMarker } from "./lens.js";
+import { CLUSTER_MAG, JET_KM, m87 } from "./m87.js";
 import { cometTail, meteorStream, remnantPhoto, rockMesh } from "./comets.js";
 import { SHOWERS, REMNANTS } from "./extras.js";
 import { buildGroups } from "./groups.js";
@@ -59,7 +70,6 @@ const LABEL_PX = 36;
 const LABEL_MAG = 2.6;
 const EYE_MAG = 6.5;
 const SKY_VIEW_KM = 3e6;
-const SGR_A_RADIUS_KM = 1.2e7;
 const WEB_VIS = 1.5;
 const WEB_BRIGHTNESS = [
   [60, 0.4],
@@ -116,6 +126,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
+const lens = blackHoleLens();
+composer.addPass(lens.pass);
 const bloom = new UnrealBloomPass(
   new THREE.Vector2(innerWidth, innerHeight),
   0.3,
@@ -128,6 +140,7 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.06));
 
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const discTex = softDiscTexture();
+const ringTex = ringMarker();
 const i18nLabels = [];
 const state = {
   simJD: A.dateToJD(new Date()),
@@ -138,6 +151,7 @@ const state = {
   exposure: "eye",
   lang: "zh",
   shift: 0,
+  gas: 0,
   layers: {
     orbits: true,
     labels: true,
@@ -165,6 +179,7 @@ const LABEL_RANK = {
   sun: 1,
   planet: 2,
   gx: 3,
+  hole: 4,
   dwarf: 5,
   moon: 6,
   star: 7,
@@ -219,7 +234,7 @@ function addNode(id, parent, o) {
         color: o.marker,
         size: o.markerSize || 6,
         sizeAttenuation: false,
-        map: discTex,
+        map: o.hollow ? ringTex : discTex,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -238,15 +253,22 @@ function basisQuaternion(f) {
   return new THREE.Quaternion().setFromRotationMatrix(m);
 }
 
-const gc = addNode("gc", null, {
-  zh: "銀河中心 · 人馬座 A*",
-  en: "Galactic Center · Sgr A*",
-  cls: "gx",
-  radius: SGR_A_RADIUS_KM,
-  sig: 12 * KM_KPC,
-  view: 45 * KM_KPC,
-});
-gc.kind = "gc";
+function addHole(h, parent, o) {
+  const rs = horizonKm(h);
+  const n = addNode(h.id, parent, {
+    zh: h.zh,
+    en: h.en,
+    cls: "hole",
+    radius: rs,
+    vis: 6.5 * rs,
+    view: 17 * rs,
+    ...o,
+  });
+  n.kind = h.kind;
+  n.hole = h;
+  return n;
+}
+const gc = addHole(HOLES[0], null, { cls: "gx", sig: 12 * KM_KPC });
 const galaxy = buildGalaxyDisk();
 const galaxyGroup = new THREE.Group();
 galaxyGroup.add(galaxy.group);
@@ -387,6 +409,16 @@ sun.obj.add(sunMesh);
 const sunGlow = glowSprite(linColor(SUN_RGB), SUN.radiusKm * 6);
 sun.obj.add(sunGlow);
 sun.obj.add(new THREE.PointLight(linColor(SUN_RGB), 3, 0, 0));
+
+const holes = [gc];
+gc.away = () => v3(sun.local).negate();
+{
+  const h = HOLES.find((x) => x.id === "h:M87*");
+  const n = addHole(h, sun, { sig: 0.4 * KM_MPC });
+  n.local = holePlace(h);
+  n.away = () => v3(n.local);
+  holes.push(n);
+}
 
 const orbitsGroup = new THREE.Group();
 sun.obj.add(orbitsGroup);
@@ -624,10 +656,73 @@ for (const r of REMNANTS) {
   n.remnant = r;
 }
 
+function addPairs() {
+  for (const h of HOLES.filter((x) => x.mate)) {
+    const star = byId["star:" + h.mate];
+    const sky = skyAxes(star.local);
+    const n = addHole(h, star, {
+      sig: h.orbit.a * KM_AU,
+      marker: 0xd9d4c6,
+      markerSize: 11,
+      hollow: true,
+    });
+    n.sky = sky;
+    n.axis = v3(spinAxis(h.orbit, sky));
+    n.mate = star;
+    star.partner = n;
+    star.home = star.local;
+    const pts = [];
+    for (let k = 0; k <= 360; k++)
+      pts.push(...orbitPoint(h.orbit, sky, (k * TAU) / 360));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    n.orbit = new THREE.Line(
+      geo,
+      new THREE.LineBasicMaterial({
+        color: 0x8090b0,
+        transparent: true,
+        opacity: 0.45,
+      }),
+    );
+    n.orbit.userData.a = h.orbit.a * KM_AU;
+    n.obj.add(n.orbit);
+    holes.push(n);
+  }
+}
+const axisOf = (n) =>
+  (n.axis ||= v3(spinAxis(n.hole.spin, skyAxes(n.away().toArray()))));
+function dressHole(n) {
+  const h = n.hole;
+  axisOf(n);
+  if (!h.swarm) return;
+  n.swarm = starSwarm(stars, {
+    count: 14000,
+    inner: 0.0006 * h.swarm.coreKm,
+    outer: h.swarm.coreKm,
+    slope: 1.75,
+    young: h.swarm.young,
+    mags: [-1.5, 6.6],
+  });
+  n.obj.add(n.swarm);
+  if (n === gc) return;
+  n.host = m87(axisOf(n));
+  n.host.clusters = starSwarm(stars, {
+    count: 5000,
+    inner: 1.5 * KM_KPC,
+    outer: 70 * KM_KPC,
+    slope: 2.2,
+    young: 0,
+    clusterMag: CLUSTER_MAG,
+  });
+  n.obj.add(n.host.halo, n.host.beam, n.host.clusters);
+  billboards.push(n.host.halo);
+}
+
 function dress(n) {
   if (n.dressed) return;
   n.dressed = true;
-  if (small.includes(n)) {
+  if (n.hole) dressHole(n);
+  else if (small.includes(n)) {
     n.rock = rockMesh(n.body);
     n.obj.add(n.rock);
     n.path = orbitLine(
@@ -809,7 +904,12 @@ function updateTrails(jd, camDist) {
   }
   state.vGalKms = speed;
   const camGC = _tmp.copy(gc.rel).sub(camera.position).length();
-  const pathOn = L.trails && sun.obj.visible && !near && camGC < 400 * KM_KPC;
+  const pathOn =
+    L.trails &&
+    sun.obj.visible &&
+    !near &&
+    camGC < 400 * KM_KPC &&
+    !(focus.hole && camera.position.length() < 1e5 * focus.radius);
   const galOn = pathOn && L.galaxy && camSun > 0.8 * KM_KPC;
   sunPathGal.visible = sunPathAhead.visible = pathOn;
   galArrow.visible = galOn;
@@ -913,6 +1013,14 @@ function updateLocals(jd) {
     if (n.rock)
       n.rock.userData.spin.rotation.y = (TAU * d * 24) / (n.body.rotH || 24);
   }
+  for (const n of holes) {
+    const { orbit, mass, mateMass } = n.hole;
+    if (!orbit) continue;
+    const r = mateAt(orbit, n.sky, pjd),
+      k = mass / (mass + mateMass);
+    n.local = r.map((x) => -x);
+    n.mate.local = n.mate.home.map((x, i) => x + k * r[i]);
+  }
   sunMesh.rotation.y = (SUN.W0 + SUN.Wd * d) * DEG;
   beltGroup.quaternion.setFromAxisAngle(eclPole, 0.222 * DEG * d);
   for (const m of galaxy.mats) m.uniforms.uTimeMyr.value = tMyr;
@@ -946,13 +1054,15 @@ const _tmp2 = new THREE.Vector3();
 const _tmp3 = new THREE.Vector3();
 let pxPerRad = 1;
 let projPx = 1;
-function updateProj() {
-  const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
-  const proj = h / (2 * Math.tan((camera.fov * DEG) / 2));
+function setProj(proj) {
   for (const m of galaxy.mats) m.uniforms.uProj.value = proj;
-  projPx = proj;
   if (webData) webData.uniforms.uProj.value = proj;
   local.mat.uniforms.uProj.value = proj;
+}
+function updateProj() {
+  const h = renderer.getDrawingBufferSize(new THREE.Vector2()).y;
+  projPx = h / (2 * Math.tan((camera.fov * DEG) / 2));
+  setProj(projPx);
   pxPerRad = innerHeight / (2 * Math.tan((camera.fov * DEG) / 2));
 }
 
@@ -1113,14 +1223,17 @@ function updateVisibility(jd) {
     if (n.mesh) n.mesh.visible = !tiny || n === focus;
     if (n.orbit) {
       const op = apparentPx(n.orbit.userData.a, n.parent);
-      n.orbit.visible = L.orbits && op > 12;
+      n.orbit.visible =
+        L.orbits && op > 12 && !(n.hole && cam < 0.05 * n.orbit.userData.a);
     }
     if (n.rock) n.rock.visible = !tiny;
+    if (n.hole?.discKm)
+      n.vis = Math.max(6.5 * n.radius, Math.min(n.hole.discKm, 0.03 * cam));
     if (n.path) n.path.visible = near && L.orbits && cam > 2e5;
     if (n.stream) n.stream.visible = near;
     if (n.tail) n.tail.update(n.rAU, n.away, n.lag, cam);
   }
-  closeup.update(apparentPx(focus.radius, focus));
+  closeup.update((n) => apparentPx(n.radius, n));
   placeLabels(showLbl);
   const sunFar = (state.sunFar = apparentPx(200 * KM_AU, sun) < 60);
   setText(
@@ -1133,7 +1246,11 @@ function updateVisibility(jd) {
   beltGroup.visible = L.belt && ssOn && apparentPx(3 * KM_AU, sun) > 30;
   const camSun = _tmp2.copy(sun.rel).sub(camera.position).length();
   const inside = THREE.MathUtils.smoothstep(camSun, 0.2 * KM_KPC, 2 * KM_KPC);
-  galaxyGroup.visible = mwOn && L.galaxy && (inside > 0 || !warm);
+  const lgPc = Math.log10(camGC / KM_PC);
+  const core =
+    0.04 * THREE.MathUtils.smoothstep(lgPc, -1, 1.8) +
+    0.96 * THREE.MathUtils.smoothstep(lgPc, 2.6, 3.9) ** 2.5;
+  galaxyGroup.visible = mwOn && L.galaxy && (inside * core > 0.0005 || !warm);
   const veil = focus.remnant
     ? Math.max(
         0.06,
@@ -1144,7 +1261,7 @@ function updateVisibility(jd) {
         ),
       )
     : 1;
-  for (const m of galaxy.mats) m.uniforms.uAlpha.value = inside * veil;
+  for (const m of galaxy.mats) m.uniforms.uAlpha.value = inside * veil * core;
   const yrs = Math.abs(A.yearsSinceJ2000(jd));
   const nowness = 1 - THREE.MathUtils.smoothstep(yrs, 1e6, 5e6);
   gaia.mat.uniforms.uAlpha.value =
@@ -1152,9 +1269,18 @@ function updateVisibility(jd) {
   gaia.mesh.visible = gaia.mat.uniforms.uAlpha.value > 0.001;
   stars.mat.uniforms.uAlpha.value = nowness;
   stars.pts.visible = ssOn && nowness > 0.001;
-  local.mat.uniforms.uAlpha.value = mwOn ? 1 : 0;
+  local.mat.uniforms.uAlpha.value = mwOn ? core : 0;
   for (const b of billboards) b.quaternion.copy(camera.quaternion);
   const camDist = camera.position.length();
+  for (const n of holes) {
+    if (!n.swarm) continue;
+    const d = apparentAt(n),
+      r = n.hole.swarm.coreKm;
+    const a = 1 - THREE.MathUtils.smoothstep(Math.log10(d / r), -0.5, 1.6);
+    n.swarm.material.uniforms.uAlpha.value = a;
+    n.swarm.visible = a > 0.001;
+    n.host?.update(d);
+  }
   for (const m of local.majors)
     if (m.mesh) {
       m.mesh.visible =
@@ -1205,11 +1331,25 @@ function setFocusNode(n) {
   camera.position.sub(n.rel);
   controls.target.sub(n.rel);
   focus = n;
-  controls.minDistance = n.radius * 1.1;
+  controls.minDistance = n.radius * (n.hole ? 2.5 : 1.1);
   dress(n);
-  closeup.attach(n);
+  closeup.attach(n.mate || n);
+  lens.attach(n.hole ? n : n.partner || null);
+  if (n.partner) dress(n.partner);
 }
-function sunlitDir(n) {
+function holeDir(n) {
+  if (!n.mate) return n.away().negate();
+  const star = n.mate.rel.clone().sub(n.rel).normalize();
+  if (n.hole.gas === "none") return star.negate();
+  const up = n.axis.clone().multiplyScalar(n.axis.y < 0 ? -1 : 1);
+  return star
+    .clone()
+    .negate()
+    .addScaledVector(up, 0.24)
+    .addScaledVector(up.cross(star), 0.42);
+}
+function approachDir(n) {
+  if (n.hole) return holeDir(n);
   if (n.viewDir || !n.solar || n === sun) return null;
   const from = camera.position.clone().sub(n.rel).normalize();
   const lit = _tmp.copy(sun.rel).sub(n.rel).normalize();
@@ -1219,7 +1359,8 @@ function sunlitDir(n) {
   return from.applyAxisAngle(axis, off);
 }
 const viewOf = (n) =>
-  (n === sun ? 5.5 * n.radius : n.view) * (sheet.matches ? 1.25 : 1);
+  (n === sun ? 5.5 * n.radius : n.view) *
+  (!sheet.matches ? 1 : n.hole?.gas === "none" ? 3.2 : 1.25);
 function visit(n, group) {
   if (state.follow) setFollow(false);
   const d = camera.position.length(),
@@ -1227,7 +1368,11 @@ function visit(n, group) {
   const there = n === focus && !tween && d > dist * 0.4 && d < dist * 3;
   if (!there) guide.depart();
   guide.show(n.id, group);
-  if (!there) flyTo(n, sunlitDir(n), dist);
+  if (there) return;
+  const { orbit } = (n.partner || n).hole || {};
+  if (orbit) setSpeed(Math.min(state.speed, (orbit.P * 86400) / 90));
+  else if (n.hole) setSpeed(Math.min(state.speed, 2629800));
+  flyTo(n, approachDir(n), dist);
 }
 function flyTo(n, dir, dist) {
   const prevTarget = controls.target.clone().sub(n.rel);
@@ -1452,6 +1597,8 @@ function frame(now) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   gaia.mat.uniforms.uUnscale.value = camDist;
   updateVisibility(state.simJD);
+  if (state.playing && !calm.matches) state.gas += dt;
+  updateLens(camDist);
   updateTrails(state.simJD, camDist);
   if (galaxyGroup.visible) galaxy.setCamera(camera);
   composer.render();
@@ -1460,6 +1607,51 @@ function frame(now) {
     $("timeSlider").value = yearsToSlider(A.yearsSinceJ2000(state.simJD)) * 1e5;
   updateReadouts(camDist);
   warm = true;
+}
+
+function updateLens(camDist) {
+  const n = lens.host;
+  if (!n) return;
+  const D = apparentAt(n) / n.radius;
+  const ring = Math.sqrt(2 / D) * pxPerRad,
+    disc = n.hole.discKm ? (n.hole.discKm / apparentAt(n)) * pxPerRad : 0;
+  lens.pass.enabled = n.obj.visible && (ring > 0.7 || disc > 1);
+  if (!lens.pass.enabled) return;
+  const back = THREE.MathUtils.smoothstep(Math.log10(D), 3, 5.5);
+  const look =
+    n.mate &&
+    closeup.expose(n.hole.discKm ? 0.22 + 0.78 * back : 1, 0.12 + 0.88 * back);
+  lens.aim(
+    camera,
+    state.gas * 0.16,
+    look && { ...look, rel: n.mate.rel, radius: n.mate.radius },
+  );
+  if (galaxyGroup.visible) galaxy.setCamera(camera);
+  const age = Math.round(A.yearsSinceJ2000(state.simJD) / 2000);
+  if (ring < 6) return;
+  const size = Math.max(innerWidth, innerHeight) > 900 ? 1024 : 512;
+  const busy = lens.capture(
+    renderer,
+    scene,
+    [n.id, age, state.exposure, state.layers.galaxy].join(),
+    1 / camDist,
+    size,
+    (draw) => {
+      const off = [n.marker, n.orbit, ...closeup.parts].filter(
+        (o) => o?.visible,
+      );
+      const dot = stars.mat.uniforms.uPixel,
+        px = dot.value;
+      for (const o of off) o.visible = false;
+      dot.value = size / 1280;
+      setProj(size / 2);
+      draw();
+      for (const o of off) o.visible = true;
+      dot.value = px;
+      setProj(projPx);
+    },
+  );
+  if (busy) wake();
 }
 
 const $ = (id) => document.getElementById(id);
@@ -1583,6 +1775,23 @@ function showCrossing(n) {
   setPlaying(true);
   flyTo(n, null, n.view * 0.7);
 }
+function holeViews(n, g) {
+  if (n === gc)
+    return [[g.milkyWay, () => flyTo(n, VIEWS.galaxy()[1], 45 * KM_KPC)]];
+  if (n.mate) {
+    const side = new THREE.Vector3().crossVectors(n.axis, GAL_UP).normalize();
+    const dir = n.axis.clone().multiplyScalar(n.axis.y < 0 ? -0.6 : 0.6);
+    return [
+      [g.pair, () => flyTo(n, dir.add(side), 3.6 * n.hole.orbit.a * KM_AU)],
+    ];
+  }
+  const jet = axisOf(n).clone().negate();
+  const across = new THREE.Vector3().crossVectors(jet, GAL_UP).normalize();
+  return [
+    [g.jet, () => flyTo(n, across.addScaledVector(jet, 0.35), 2.5 * JET_KM)],
+    [g.hostGalaxy, () => flyTo(n, null, 150 * KM_KPC)],
+  ];
+}
 function settle() {
   updateLocals(state.simJD);
   updateRel();
@@ -1596,8 +1805,9 @@ const guideEnv = () => {
     focus,
     facts: factsOf,
     actions(n) {
-      const near = [T.g.near, () => flyTo(n, sunlitDir(n))];
+      const near = [T.g.near, () => flyTo(n, approachDir(n))];
       if (n.shower) return [[T.g.cross, () => showCrossing(n)]];
+      if (n.hole) return [near, ...holeViews(n, T.g)];
       if (!n.reach) return [];
       return [
         near,
@@ -1614,6 +1824,8 @@ const guideEnv = () => {
       if (streams.length)
         out.push([T.g.brings, streams.map((s) => "s:" + s.en)]);
       if (n.shower) out.push([T.g.source, ["b:" + n.shower.parent]]);
+      if (n.mate) out.push([T.g.mate, [n.mate.id]]);
+      if (n.partner) out.push([T.g.partner, [n.partner.id]]);
       return out;
     },
   };
@@ -1665,7 +1877,9 @@ function updateReadouts(camDist) {
         ? "small"
         : focus.remnant
           ? "remnant"
-          : null);
+          : focus.hole
+            ? "hole"
+            : null);
   const near = close || (focus.shower && camDist < 2 * KM_AU && "shower");
   const kind = near ? (near === "remnant" ? "obs" : "ill") : PROV_BANDS[bi][1];
   const prov = $("prov");
@@ -1862,6 +2076,7 @@ for (const st of stars.named) {
   n.kind = "star";
   n.star = st;
 }
+addPairs();
 const guide = createGuide({
   byId,
   groups: buildGroups({
@@ -1872,6 +2087,7 @@ const guide = createGuide({
     dwarfs: DWARFS,
     showers: SHOWERS,
     remnants: REMNANTS,
+    holes: HOLES,
     majors: local.majors,
   }),
   env: guideEnv,
@@ -1893,8 +2109,8 @@ if (startFocus) {
   camera.position
     .copy(startFocus.viewDir || new THREE.Vector3(0.3, 0.4, 1))
     .normalize()
-    .multiplyScalar(+params.get("dist") || startFocus.view);
-  const lit = sunlitDir(startFocus);
+    .multiplyScalar(+params.get("dist") || viewOf(startFocus));
+  const lit = approachDir(startFocus);
   if (lit) camera.position.copy(lit.setLength(camera.position.length()));
   markView(null);
   if (params.has("card")) guide.show(startFocus.id);

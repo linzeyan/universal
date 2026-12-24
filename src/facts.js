@@ -6,6 +6,7 @@ import {
   cometElements,
   jdToDate,
 } from "./astro.js";
+import { RS_KM, SHADOW_RS } from "./holes.js";
 
 export const R_SUN_KM = 695700;
 
@@ -159,10 +160,28 @@ export function bodyFacts(n, ctx) {
           : num(n.info.radius / KM_PC, 0, lang) + " pc",
       );
       break;
-    case "gc":
-      add("distance", fmtDist(dSunKm));
-      add("mass", "≈ 4.3 × 10⁶ M☉");
+    case "hole":
+    case "smbh": {
+      const h = n.hole,
+        big = n.kind === "smbh";
+      add(
+        "distance",
+        big ? fmtDist(dSunKm) : num(dSunKm / KM_LY, 0, lang) + " " + F.ly,
+      );
+      add(big ? "mass" : "holeMass", sunMasses(h.mass, lang));
+      if (h.orbit) {
+        add("mateMass", sunMasses(h.mateMass, lang));
+        add("apart", num(h.orbit.a, 2, lang) + " AU");
+        add("orbit", period(h.orbit.P, F, lang));
+      }
+      const wide = 2 * SHADOW_RS * RS_KM * h.mass;
+      add(
+        "shadow",
+        "≈ " +
+          (big ? fmtDist(wide) : num(+wide.toPrecision(2), 0, lang) + " km"),
+      );
       break;
+    }
   }
   if (
     [
@@ -180,8 +199,16 @@ export function bodyFacts(n, ctx) {
       fmtDist(dSunKm) +
         (dSunKm > 0.1 * KM_AU ? " · " + lightTime(dSunKm, F, lang) : ""),
     );
-  if (F.src[n.kind]) add("source", F.src[n.kind]);
+  const src = n.hole ? n.hole.src[lang] : F.src[n.kind];
+  if (src) add("source", src);
   return { type: F.types[n.kind] || "", rows: rows };
+}
+
+function sunMasses(m, lang) {
+  if (m < 1e5) return num(m, m < 10 ? 2 : 1, lang) + " M☉";
+  const p = Math.floor(Math.log10(m));
+  const up = String(p).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  return `≈ ${num(m / 10 ** p, 1, lang)} × 10${up} M☉`;
 }
 
 function starRadius(R, lang) {

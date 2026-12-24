@@ -128,6 +128,7 @@ export function createGuide({
           n.en,
           ...(s ? [s.cn, s.des, designation(s.des, "zh")] : []),
           ...(n.body?.des ? [n.body.des] : []),
+          ...(n.hole ? ["黑洞", "black hole"] : []),
           ...(LODGE_OF[id] ? [LODGE_OF[id].ch + "宿"] : []),
         ].filter(Boolean),
       };
@@ -343,7 +344,10 @@ export function createGuide({
       h(
         "p",
         { class: "note" },
-        [!fig && g.noPhoto, n.id !== "m:Moon" && g.notes[n.kind]]
+        [
+          !fig && g.noPhoto,
+          n.id !== "m:Moon" && (g.notes[n.id] || g.notes[n.kind]),
+        ]
           .filter(Boolean)
           .join(""),
       ),

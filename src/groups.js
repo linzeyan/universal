@@ -142,6 +142,7 @@ export function buildGroups({
   dwarfs,
   showers,
   remnants,
+  holes,
   majors,
 }) {
   const of = (g) => stars.filter((s) => s.g.includes(g));
@@ -211,11 +212,11 @@ export function buildGroups({
     { id: "season", items: season },
     { id: "near", items: ids(of("near").sort((a, b) => dist(a) - dist(b))) },
     { id: "odd", items: ids(of("odd")) },
+    { id: "holes", items: holes.map((h) => h.id) },
     { id: "guest", items: remnants.map((r) => "x:" + r.en) },
     {
       id: "deep",
       items: [
-        "gc",
         head("球狀星團", "Globular clusters"),
         ...deep("globular"),
         head("鄰近星系", "Nearby galaxies"),
@@ -241,7 +242,7 @@ export const SECTIONS = [
       "odd",
     ],
   ],
-  ["far", ["guest", "deep"]],
+  ["far", ["holes", "guest", "deep"]],
 ];
 
 const fold = (s) =>
@@ -266,7 +267,8 @@ export function makeSearch(entries) {
         if (at < 0) continue;
         best = Math.min(
           best,
-          k === q ? 0 : at === 0 ? 1 : k[at - 1] === " " ? 2 : 3,
+          (k === q ? 0 : at === 0 ? 1 : k[at - 1] === " " ? 2 : 3) +
+            k.length / 1000,
         );
       }
       if (best < 9) hits.push([best, r.id]);

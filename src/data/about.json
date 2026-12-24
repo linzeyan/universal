@@ -1067,13 +1067,13 @@
     "zh": "它是已知質量最大的恆星，約有 290 個太陽重，表面溫度約是太陽的八倍。1980 年代以前，它和鄰居擠成一個分不開的光點，有人因此推測那是一顆三千倍太陽質量的星，1985 年才確認是一個星團。它位於大麥哲倫雲的蜘蛛星雲中心，每年吹掉的物質超過太陽的十億倍。",
     "en": "This is the most massive star known, at about 290 times the Sun's mass, with a surface roughly eight times as hot. Until the 1980s it and its neighbours blurred into one point of light, and some thought it was a single star of 3,000 solar masses; in 1985 it was shown to be a cluster. It sits at the heart of the Tarantula Nebula in the Large Magellanic Cloud, losing over a billion times more matter than the Sun."
   },
-  "star:Cygnus X-1": {
-    "zh": "它是第一個獲得廣泛公認的黑洞，霍金曾在 1975 年和索恩打賭它不是黑洞，1990 年認輸。1964 年探空火箭在這個方向測到強烈的 X 光，後來發現一顆藍色超巨星每 5.6 天繞著看不見的東西轉一圈，那東西約有 21 個太陽重。氣體落進去之前被加熱到數百萬度，發出 X 光。",
-    "en": "This was the first object widely accepted to be a black hole. Stephen Hawking bet Kip Thorne in 1975 that it was not one, and conceded in 1990. A rocket flight detected its X-rays in 1964, and astronomers later found a blue supergiant circling something invisible every 5.6 days. That something weighs about 21 Suns, and gas falling toward it is heated to millions of degrees, which makes the X-rays."
+  "star:HDE 226868": {
+    "zh": "天鵝座 X-1 裡看得見的那一顆，是直徑約太陽 22 倍、表面三萬多度的藍超巨星。它和黑洞只隔 0.24 天文單位，比水星到太陽還近，每 5.6 天互繞一圈。它吹出的強風有一部分被黑洞抓住，成為吸積盤的來源。它只有幾百萬歲，將來也可能塌縮成黑洞。視星等約 8.8，用小型望遠鏡就看得到。",
+    "en": "This is the visible half of Cygnus X-1: a blue supergiant about 22 times as wide as the Sun, with a surface above 30,000 degrees. It sits only 0.24 AU from the black hole, closer than Mercury is to the Sun, and the two circle each other every 5.6 days. Some of its fierce wind is caught by the hole and feeds the disc. At magnitude 8.8 it is within reach of a small telescope."
   },
-  "star:Gaia BH1": {
-    "zh": "一顆和太陽差不多的恆星，約 185 天繞著看不見的同伴轉一圈，那個同伴有近 10 個太陽重，只可能是黑洞。它沒有在吞食物質，所以不發光，是蓋亞衛星量到恆星位置微微晃動才現形的。2022 年發表時它是離地球最近的已知黑洞，2026 年 12 月蓋亞公布新資料後才由別的黑洞取代。",
-    "en": "A star much like the Sun circles an unseen companion here every 185 days or so. The companion weighs nearly 10 Suns, and only a black hole fits. It is not feeding, so it gives off no light; the Gaia satellite revealed it through the star's slight wobble. When announced in 2022 it was the nearest black hole known, a title it lost when new Gaia data came out in December 2026."
+  "star:Gaia BH1's star": {
+    "zh": "這顆恆星和太陽差不多大、差不多熱，繞的卻是一個黑洞。軌道很扁，近的時候離黑洞 0.8 天文單位，只比金星到太陽遠一點；遠的時候 2 天文單位，比火星還遠。這個距離讓它的氣體不會被吸走。那顆變成黑洞的巨星當年應該膨脹到把它吞掉，它怎麼存活下來，天文學家還沒有答案。",
+    "en": "This star is about as big and as hot as the Sun, yet what it circles is a black hole. The orbit is stretched: 0.8 AU at its closest, a little more than Venus is from the Sun, and 2 AU at its farthest, beyond Mars. That is far enough for the hole to leave its gas alone. How it survived is a puzzle, because the giant that became the black hole should have swelled up and swallowed it."
   },
   "star:Vela Pulsar": {
     "zh": "這顆城市大小的中子星每秒轉 11 圈，是一萬多年前一次超新星爆炸留下的核心。1968 年，天文學家把它和船帆座的超新星殘骸連在一起，直接證明超新星會造出中子星。它平常越轉越慢，但平均每三年會突然加快一點，英文稱為 glitch，2016 年有電波望遠鏡當場錄到一次。",
@@ -1222,5 +1222,17 @@
   "gc": {
     "zh": "銀河系中心是一個約 430 萬倍太陽質量的黑洞。根策爾和蓋茲追蹤附近的恆星二十多年，因此獲 2020 年諾貝爾物理獎；其中 S2 在 2018 年掠過黑洞時，速度達光速的 2.5%。2022 年公布的影像拍到它周圍的亮環，大小塞得進水星軌道。塵埃擋住可見光，只能用電波和紅外線看。",
     "en": "At the centre of the Milky Way sits a black hole of about 4.3 million solar masses. Teams led by Reinhard Genzel and Andrea Ghez tracked the stars circling it for decades, work that won a share of the 2020 Nobel Prize in Physics; one star, S2, swept past in 2018 at 2.5 percent of the speed of light. An image released in 2022 shows the glowing ring around it, small enough to fit inside Mercury's orbit."
+  },
+  "h:Cygnus X-1": {
+    "zh": "第一個獲得廣泛公認的黑洞。1964 年探空火箭在這個方向測到強烈的 X 光，後來發現一顆藍超巨星每 5.6 天繞著看不見的東西轉一圈，那東西約有 21 個太陽重。它抓住伴星吹出的氣體，氣體繞成盤子，被加熱到數百萬度，發出 X 光。霍金 1975 年和索恩打賭它不是黑洞，1990 年認輸。",
+    "en": "This was the first object widely accepted to be a black hole. A rocket flight picked up its X-rays in 1964, and astronomers later found a blue supergiant circling something invisible every 5.6 days. That something weighs about 21 Suns. Gas blown off the star spirals into a disc around it, heats to millions of degrees and shines in X-rays. Stephen Hawking bet Kip Thorne in 1975 that it was not a black hole, and conceded in 1990."
+  },
+  "h:Gaia BH1": {
+    "zh": "這個黑洞約有 9 個太陽重，沒有在吞食物質，所以完全不發光。蓋亞衛星量到一顆像太陽的恆星在天上微微晃動，才知道它每 185 天繞著看不見的同伴轉一圈。2022 年發表時它是離地球最近的已知黑洞，2026 年 12 月蓋亞公布新資料後才由別的黑洞取代。從黑洞旁邊看，正後方的恆星會被彎成一圈光環。",
+    "en": "This black hole weighs about 9 Suns and is not feeding, so it gives off no light at all. The Gaia satellite gave it away by measuring the slight wobble of a Sun-like star that circles it every 185 days. When announced in 2022 it was the nearest black hole known, a title it lost when new Gaia data came out in December 2026. Seen from beside the hole, a star directly behind it is bent into a ring of light."
+  },
+  "h:M87*": {
+    "zh": "室女座星系團中央的巨大星系 M87，核心有一個約 65 億個太陽重的黑洞，離我們約 5,500 萬光年。2019 年公布的影像，是人類第一次拍到黑洞。亮環下方比較亮，因為那一側的氣體正朝我們衝過來。它還射出一道接近光速的噴流，1918 年柯蒂斯就在照片上注意到這條「奇怪的直線」。",
+    "en": "At the heart of the giant galaxy M87, in the middle of the Virgo Cluster some 55 million light-years away, sits a black hole of about 6.5 billion Suns. The picture released in 2019 was the first ever taken of a black hole. The ring is brighter at the bottom because the gas there is rushing toward us. It also fires a jet at close to the speed of light, which Heber Curtis noticed in 1918 as a curious straight ray."
   }
 }

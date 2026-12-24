@@ -612,7 +612,16 @@
       "zh": "哈伯拍的蜘蛛星雲中心。R136a1 在右上那團藍色星團的正中央。",
       "en": "The heart of the Tarantula Nebula by Hubble. R136a1 sits in the middle of the blue cluster at upper right."
     },
-    "star-cygnus-x-1": {
+    "star-hde-226868": {
+      "w": 1076,
+      "h": 1076,
+      "credit": "T.A. Rector (University of Alaska Anchorage) and H. Schweiker (WIYN and NOIRLab/NSF/AURA)",
+      "lic": "CC BY 4.0",
+      "page": "Noao-cyg x1.jpg",
+      "zh": "基特峰 4 公尺望遠鏡拍的天鵝座 X-1 一帶。中央兩顆星裡，下方較亮的就是它。",
+      "en": "The field of Cygnus X-1 by the 4-metre telescope on Kitt Peak. It is the lower, brighter one of the two stars at the centre."
+    },
+    "h-cygnus-x-1": {
       "w": 1200,
       "h": 1200,
       "credit": "NASA/CXC",
@@ -621,7 +630,7 @@
       "zh": "錢德拉 X 光太空望遠鏡拍的天鵝座 X-1。X 光來自掉進黑洞前的熾熱氣體。",
       "en": "Cygnus X-1 in X-rays by the Chandra telescope. The glow comes from hot gas about to fall into the black hole."
     },
-    "star-gaia-bh1": {
+    "star-gaia-bh1-s-star": {
       "w": 500,
       "h": 500,
       "credit": "Pan-STARRS / Melina Thévenot",
@@ -1088,6 +1097,15 @@
       "page": "EHT Sagittarius A black hole.tif",
       "zh": "事件視界望遠鏡 2022 年公布的人馬座 A*。中間的暗影就是黑洞，亮環是繞著它的熱氣體。",
       "en": "Sagittarius A* by the Event Horizon Telescope, released in 2022. The dark centre is the black hole's shadow; the ring is hot gas around it."
+    },
+    "h-m87": {
+      "w": 1200,
+      "h": 1200,
+      "credit": "EHT Collaboration",
+      "lic": "CC BY 4.0",
+      "page": "Black hole - Messier 87 crop max res.jpg",
+      "zh": "事件視界望遠鏡 2019 年公布的 M87*，人類拍到的第一張黑洞照片。電波影像，顏色是後來加上的。",
+      "en": "M87* by the Event Horizon Telescope, released in 2019: the first picture ever taken of a black hole. It is a radio image; the colour was added."
     },
     "lg-andromeda-m31": {
       "w": 1200,
@@ -2042,8 +2060,10 @@
     "star:WR 124": "star-wr-124",
     "star:WR 140": "star-wr-140",
     "star:R136a1": "star-r136a1",
-    "star:Cygnus X-1": "star-cygnus-x-1",
-    "star:Gaia BH1": "star-gaia-bh1",
+    "star:HDE 226868": "star-hde-226868",
+    "h:Cygnus X-1": "h-cygnus-x-1",
+    "star:Gaia BH1's star": "star-gaia-bh1-s-star",
+    "h:Gaia BH1": "star-gaia-bh1-s-star",
     "star:Vela Pulsar": "star-vela-pulsar",
     "star:TRAPPIST-1": "star-trappist-1",
     "star:Procyon": "con-canis-minor",
@@ -2161,6 +2181,7 @@
     "x:Cas A": "x-cas-a",
     "x:SN 1987A": "x-sn-1987a",
     "gc": "gc",
+    "h:M87*": "h-m87",
     "lg:Andromeda (M31)": "lg-andromeda-m31",
     "lg:Triangulum (M33)": "lg-triangulum-m33",
     "lg:LMC": "lg-lmc",

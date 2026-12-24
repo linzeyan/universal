@@ -92,3 +92,51 @@ export async function loadStars(pixelRatio) {
   }));
   return { pts: pts, mat: mat, named: named };
 }
+
+export function starSwarm(
+  cloud,
+  { count, inner, outer, slope, young, mags, clusterMag },
+) {
+  const pos = new Float32Array(count * 3),
+    absMag = new Float32Array(count),
+    col = new Float32Array(count * 3);
+  const k = 3 - slope,
+    a = Math.pow(inner, k),
+    b = Math.pow(outer, k);
+  for (let i = 0; i < count; i++) {
+    const r =
+      Math.pow(a + Math.random() * (b - a), 1 / k) * (0.5 + Math.random());
+    const y = 2 * Math.random() - 1,
+      t = 2 * Math.PI * Math.random(),
+      s = Math.sqrt(1 - y * y);
+    pos.set([r * s * Math.cos(t), r * y, r * s * Math.sin(t)], i * 3);
+    if (clusterMag) absMag[i] = clusterMag + 2.6 * (Math.random() - 0.5);
+    else {
+      const m = mags[1] + Math.log10(Math.random() + 1e-4) / 0.42;
+      absMag[i] = Math.max(mags[0], m) - 5 * Math.log10(r / KM_PC) + 5;
+    }
+    const bv = Math.random() < young ? -0.25 : 0.85 + 0.8 * Math.random();
+    col.set(bvToRgb(bv), i * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aAbsMag", new THREE.BufferAttribute(absMag, 1));
+  geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      ...cloud.mat.uniforms,
+      uMlim: { value: 6.5 },
+      uAlpha: { value: 1 },
+      uHide: { value: -1 },
+    },
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  pts.renderOrder = 3;
+  return pts;
+}

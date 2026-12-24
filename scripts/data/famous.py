@@ -23,7 +23,7 @@ SKY = {
     "R Sculptoris": (361, 6.7, 2.0), "CW Leonis": (94.7, 14.5, 2.0), "T Coronae Borealis": (916, 10.0, 1.34),
     "RS Puppis": (1910, 7.0, 1.5), "V838 Monocerotis": (5900, 15.6, 2.0), "HL Tauri": (140, 15.1, 0.92),
     "Tabby's Star": (443.6, 11.7, 0.557), "WR 124": (6378, 11.5, 0.69), "WR 140": (1518, 6.85, 0.4),
-    "R136a1": (49970, 12.23, 0.03), "Cygnus X-1": (2220, 8.84, 0.73), "Gaia BH1": (478, 13.77, 0.8),
+    "R136a1": (49970, 12.23, 0.03), "HDE 226868": (2220, 8.84, 0.73), "Gaia BH1's star": (478, 13.77, 0.8),
     "Vela Pulsar": (294, 23.6, -0.3), "PSR B1919+21": (300, 25.0, -0.3),
 }
 # HYG keeps the Hipparcos parallax, which is far off for these; distance pc from the article (Pleiades: cluster distance).
@@ -54,7 +54,8 @@ OVERRIDE = {
     # Neutron stars: canonical radius and mass.
     "Vela Pulsar": {"sp": "pulsar", "R": 12 * KM, "T": 1e6, "M": 1.4},
     "PSR B1919+21": {"sp": "pulsar", "R": 10 * KM, "T": 1e6, "M": 1.4},
-    "Gaia BH1": {"sp": "G"}, "Cygnus X-1": {"M": 40.6},
+    # Miller-Jones et al. 2021, the same solution as the black hole in src/holes.js.
+    "Gaia BH1's star": {"sp": "G"}, "HDE 226868": {"R": 22.3, "T": 31138, "M": 40.6},
 }
 # Infobox spectral types that list a dispute or every component, cut to the main ones.
 TYPE = {

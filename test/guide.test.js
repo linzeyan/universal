@@ -11,6 +11,7 @@ import {
 } from "../src/groups.js";
 import { PLANETS, DWARFS } from "../src/bodies.js";
 import { SHOWERS, REMNANTS } from "../src/extras.js";
+import { HOLES } from "../src/holes.js";
 import { I18N } from "../src/i18n.js";
 import { bodyFacts } from "../src/facts.js";
 
@@ -34,6 +35,7 @@ const groups = buildGroups({
   dwarfs: DWARFS,
   showers: SHOWERS,
   remnants: REMNANTS,
+  holes: HOLES,
   majors,
 });
 const listed = new Set(
