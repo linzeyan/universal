@@ -1916,6 +1916,7 @@ function applyLang(lang) {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = T[el.dataset.i18n];
   });
+  $("sponsor").querySelector("a").href = T.sponsorUrl;
   document.querySelectorAll("#presets button").forEach((b, i) => {
     b.textContent = T.presets[i];
   });

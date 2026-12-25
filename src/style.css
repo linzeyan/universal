@@ -1257,6 +1257,16 @@ button.btn.follow[aria-pressed="true"]::before {
   margin-top: 6px;
   font-size: 11.5px;
 }
+#sponsor {
+  margin: 6px 0 0;
+}
+#sponsor a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--text);
+  text-decoration-color: var(--hair-strong);
+  text-underline-offset: 2px;
+}
 
 @media (max-width: 1120px) {
   body.guide-open .hint {
