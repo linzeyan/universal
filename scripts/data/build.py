@@ -300,7 +300,7 @@ def build_galaxies():
     log("galaxies", n_raw, "->", int(sel.sum()), "written to", path)
 
 
-# ---------------------------------------------------------------- 6. Planck CMB
+# ---------------------------------------------------------------- 6. WMAP CMB
 def spread_bits(v):
     v = v.astype(np.int64)
     v = (v | (v << 16)) & 0x0000FFFF0000FFFF
@@ -340,29 +340,30 @@ def ang2pix_nest(nside, theta, phi):
     return face * nside * nside + spread_bits(ix) + (spread_bits(iy) << 1)
 
 
-PLANCK_STOPS = [(0.0, (0, 0, 255)), (1 / 6, (0, 112, 255)), (2 / 6, (0, 221, 255)), (0.5, (255, 237, 217)),
+CMB_STOPS = [(0.0, (0, 0, 255)), (1 / 6, (0, 112, 255)), (2 / 6, (0, 221, 255)), (0.5, (255, 237, 217)),
                 (4 / 6, (255, 180, 0)), (5 / 6, (255, 75, 0)), (1.0, (100, 0, 0))]
 
 
-def planck_cmap(t):
+def cmb_cmap(t):
     t = np.clip(t, 0, 1)
-    xs = [s[0] for s in PLANCK_STOPS]
-    return np.stack([np.interp(t, xs, [s[1][c] for s in PLANCK_STOPS]) for c in range(3)], axis=-1)
+    xs = [s[0] for s in CMB_STOPS]
+    return np.stack([np.interp(t, xs, [s[1][c] for s in CMB_STOPS]) for c in range(3)], axis=-1)
 
 
-def build_cmb(width=2048, ss=4, range_uk=300.0):
+def build_cmb(width=2048, ss=4, range_uk=200.0):
     from astropy.io import fits
     import warnings
     warnings.simplefilter("ignore")
-    h = fits.open(os.path.join(RAW, "planck_smica_2048.fits"), memmap=True)
+    h = fits.open(os.path.join(RAW, "wmap_ilc_9yr_v5.fits"))
     tab = h[1]
-    names = tab.columns.names
-    col = "I_STOKES_INP" if "I_STOKES_INP" in names else "I_STOKES"
+    col = "TEMPERATURE"
     hdr = tab.header
-    log("planck", col, hdr.get("COORDSYS"), hdr.get("ORDERING"), hdr.get("NSIDE"), hdr.get("TUNIT1"))
-    assert hdr["ORDERING"].strip() == "NESTED" and hdr["COORDSYS"].strip() == "GALACTIC" and hdr["NSIDE"] == 2048
+    frame = hdr.get("COORDSYS") or h[0].header.get("SKYCOORD")
+    log("wmap", tab.columns.names, frame, hdr.get("ORDERING"), hdr.get("NSIDE"), hdr.get("TUNIT1"))
+    assert hdr["ORDERING"].strip().startswith("NEST") and frame.strip().upper().startswith("GAL")
+    assert hdr["NSIDE"] == 512 and hdr["TUNIT1"].strip().startswith("mK")
     m = np.asarray(tab.data[col], dtype=np.float32).reshape(-1)
-    nside = 2048
+    nside = 512
     assert m.size == 12 * nside * nside
     height = width // 2
     W, H = width * ss, height * ss
@@ -377,8 +378,8 @@ def build_cmb(width=2048, ss=4, range_uk=300.0):
         pix = ang2pix_nest(nside, np.pi / 2 - LAT, LON)
         vals = m[pix].reshape(j1 - j0, ss, width, ss).mean(axis=(1, 3))
         sky[j0:j1] = vals
-    uk = sky * 1e6
-    rgb = planck_cmap(0.5 + 0.5 * uk / range_uk).astype(np.uint8)
+    uk = sky * 1e3
+    rgb = cmb_cmap(0.5 + 0.5 * uk / range_uk).astype(np.uint8)
     img = Image.fromarray(rgb, "RGB")
     path = os.path.join(OUT, "cmb.webp")
     for q in (90, 85, 80, 75, 70):

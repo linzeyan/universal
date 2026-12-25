@@ -12,7 +12,7 @@
 - 太陽系：JPL 軌道根數的行星、21 顆主要衛星與 48 顆彗星和小天體，地球日夜、雲層與城市燈光
 - 恆星：太陽附近約 11 萬顆 HYG 恆星在真實 3D 位置，背景是 Gaia 全天圖
 - 銀河系：依 Reid 2019 擬合的旋臂與棒，球狀星團與本星系群矮星系用真實位置
-- 河外：300 Mpc 內是 2MRS 巡天的 4.3 萬個真實星系，外殼是 Planck 宇宙微波背景
+- 河外：300 Mpc 內是 2MRS 巡天的 4.3 萬個真實星系，外殼是 WMAP 宇宙微波背景
 - 時間軸橫跨宇宙 138 億年；面板標示目前畫面是觀測資料、擬合模型還是示意
 - 中文／英文切換；每項簡化與誤差都寫在「精度與資料來源」
 
@@ -46,7 +46,7 @@ make check   # 推送前檢查
 | `famous.json`      | HYG v4.4；半徑、質量、溫度為維基百科引用的論文數值      | CC BY-SA 4.0                        |
 | `smallbodies.json` | NASA/JPL-Caltech（Horizons、Small-Body Database）       | NASA/JPL 公開資料                   |
 | `photos/`          | Wikimedia Commons，每張的作者與授權在 `photos.json`     | 公有領域、CC0、CC BY、CC BY-SA、FAL |
-| `cmb.webp`         | ESA and the Planck Collaboration（Planck 2018 SMICA）   | CC BY-NC 3.0 IGO（僅限非商業）      |
+| `cmb.webp`         | NASA / LAMBDA Archive Team（WMAP 九年 ILC 全天圖）      | NASA 公開資料                       |
 | `galaxies.bin`     | 2MASS Redshift Survey, Huchra et al. 2012, ApJS 199, 26 | 學術目錄，引用出處                  |
 | `globulars.json`   | Harris 1996, AJ 112, 1487（2010 版）                    | 免費使用，註明出處                  |
 | `localgroup.json`  | McConnachie 2012, AJ 144, 4                             | 學術目錄，引用出處                  |
@@ -54,7 +54,7 @@ make check   # 推送前檢查
 | `moons.json`       | NASA/JPL-Caltech SSD                                    | NASA/JPL 公開資料                   |
 | `tex/`             | Solar System Scope，基於 NASA 資料                      | CC BY 4.0                           |
 
-`dist/index.html` 內嵌以上資料，散佈時須保留頁面內「精度與資料來源」的出處清單；因含 CC BY-NC 素材，整份檔案不可用於商業用途。
+`dist/index.html` 內嵌以上資料，散佈時須保留頁面內「精度與資料來源」的出處清單。
 
 ## 贊助
 

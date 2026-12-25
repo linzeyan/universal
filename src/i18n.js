@@ -169,7 +169,7 @@ export const I18N = {
       "本星系群：McConnachie 2012 觀測位置",
       "近鄰宇宙：2MRS 4.3 萬個星系的紅移距離",
       "300 Mpc 外的宇宙網：Zel'dovich 近似生成，具名星系團為觀測位置",
-      "宇宙微波背景：Planck 2018（假色，顯示 ±300 µK 溫差）",
+      "宇宙微波背景：WMAP 九年全天圖（假色，顯示 ±200 µK 溫差）",
     ],
     provNear: {
       star: "星面：依溫度與半徑繪製",
@@ -433,7 +433,7 @@ export const I18N = {
       "Local Group: McConnachie 2012 positions",
       "Nearby universe: 43,000 2MRS galaxies at redshift distances",
       "Cosmic web beyond 300 Mpc: Zel'dovich approximation; named clusters are real",
-      "Cosmic microwave background: Planck 2018 (false colour, ±300 µK)",
+      "Cosmic microwave background: WMAP nine-year map (false colour, ±200 µK)",
     ],
     provNear: {
       star: "Star surface: drawn from temperature and radius",

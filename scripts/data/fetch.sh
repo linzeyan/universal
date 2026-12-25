@@ -3,7 +3,7 @@
 # Usage:   /opt/homebrew/bin/bash scripts/data/fetch.sh </dev/null
 #          Existing non-empty files are skipped; delete a file to re-download it.
 #          Then run: uv run --with numpy --with pillow --with astropy python -I scripts/data/build.py
-# Needs:   curl, network access. The Planck map is ~2 GB. Downloads are resumable (.part files).
+# Needs:   curl, network access. Downloads are resumable (.part files).
 # Sources and licenses: see docs/data-sources.md (dev_docs/universal/data-sources.md).
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -57,8 +57,8 @@ get "https://ssd.jpl.nasa.gov/sats/phys_par/" jpl_sat_phys_par.html
 get "https://arxiv.org/pdf/1910.03357" reid2019.pdf
 get "https://arxiv.org/e-print/1910.03357" reid2019_src.tar.gz
 
-# 6. Planck PR3 SMICA CMB map (Galactic, HEALPix Nside 2048, NESTED, 10 columns)
-get "https://irsa.ipac.caltech.edu/data/Planck/release_3/all-sky-maps/maps/component-maps/cmb/COM_CMB_IQU-smica_2048_R3.00_full.fits" planck_smica_2048.fits
+# 6. WMAP nine-year ILC CMB map (Galactic, HEALPix Nside 512, NESTED, 1 degree resolution)
+get "https://lambda.gsfc.nasa.gov/data/map/dr5/dfp/ilc/wmap_ilc_9yr_v5.fits" wmap_ilc_9yr_v5.fits
 
 echo "fetch done, failures=$FAIL"
 exit $FAIL
