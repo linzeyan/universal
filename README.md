@@ -20,7 +20,7 @@
 
 線上版：<https://linzeyan.github.io/universal/>
 
-離線：下載 `dist/index.html`，直接用瀏覽器開啟（單一檔案，不需要網路）。
+離線：到 [Releases](https://github.com/linzeyan/universal/releases/latest) 下載 HTML 檔，直接用瀏覽器開啟（單一檔案，不需要網路）。
 
 操作：滑鼠拖曳旋轉、滾輪縮放、點星星或標籤看介紹、`/` 搜尋、空白鍵播放／暫停、`[` `]` 調整速度。
 
